@@ -1377,35 +1377,49 @@
       /* ============================================================
          AUTH & ACCESS CONTROL
          ============================================================ */
-      const ACCESS_PIN = '2026';
+      let adminToken = sessionStorage.getItem('arg_admin_auth') || '';
       const authOverlay = document.getElementById('authOverlay');
       const authForm = document.getElementById('authForm');
       const pinInput = document.getElementById('pinInput');
       const logoutBtn = document.getElementById('logoutBtn');
 
-      function checkAuth() {
+      async function checkAuth() {
         const token = sessionStorage.getItem('arg_admin_auth');
-        if (token === 'valid_session') {
+        if (!token) {
+          authOverlay.style.display = 'flex';
+          return;
+        }
+        try {
+          const response = await fetch('/api/config', { headers: { Authorization: `Bearer ${token}` } });
+          if (!response.ok) throw new Error('Session expired');
           authOverlay.style.display = 'none';
-        } else {
+          loadAllData();
+        } catch {
+          adminToken = '';
+          sessionStorage.removeItem('arg_admin_auth');
           authOverlay.style.display = 'flex';
         }
       }
 
-      authForm.addEventListener('submit', (e) => {
+      authForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const entered = (pinInput.value || '').trim();
-        if (entered === ACCESS_PIN || entered === 'andriano2026') {
-          sessionStorage.setItem('arg_admin_auth', 'valid_session');
+        try {
+          const response = await fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: entered }) });
+          const result = await response.json();
+          if (!response.ok || !result.token) throw new Error(result.error || 'Authentication failed');
+          adminToken = result.token;
+          sessionStorage.setItem('arg_admin_auth', adminToken);
           authOverlay.style.display = 'none';
           showToast('Authenticated successfully');
           loadAllData();
-        } else {
-          alert('Incorrect security key.');
+        } catch (error) {
+          alert(error.message || 'Incorrect security key.');
         }
       });
 
       logoutBtn.addEventListener('click', () => {
+        adminToken = '';
         sessionStorage.removeItem('arg_admin_auth');
         location.reload();
       });
@@ -2440,9 +2454,6 @@
       }
 
       checkAuth();
-      if (sessionStorage.getItem('arg_admin_auth') === 'valid_session') {
-        loadAllData();
-      }
 
     })();
   </script>
