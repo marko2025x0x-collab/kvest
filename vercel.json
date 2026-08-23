@@ -2,24 +2,88 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/article",            "destination": "/article/index.html" },
-    { "source": "/rabbit-hole",        "destination": "/rabbit-hole/index.html" },
-    { "source": "/fragment-17",        "destination": "/fragment-17/index.html" },
-    { "source": "/echo/meridian",      "destination": "/fragment-17/index.html" },
-    { "source": "/fragment/echo-17",   "destination": "/fragment/echo-17/index.html" },
-    { "source": "/trace/horizon",      "destination": "/trace/horizon/index.html" },
-    { "source": "/trace/27",           "destination": "/trace/27/index.html" },
-    { "source": "/path/84",            "destination": "/path/84/index.html" },
-    { "source": "/echo/38",            "destination": "/echo/38/index.html" },
-    { "source": "/trace/71",           "destination": "/mirror/24/index.html" },
-    { "source": "/mirror/24",          "destination": "/mirror/24/index.html" },
-    { "source": "/reflection/61",      "destination": "/reflection/61/index.html" },
-    { "source": "/echo/83",            "destination": "/echo/83/index.html" },
-    { "source": "/trace/29",           "destination": "/trace/29/index.html" },
-    { "source": "/motion/61",          "destination": "/motion/61/index.html" },
-    { "source": "/after/88",           "destination": "/motion/61/index.html" },
-    { "source": "/home/31",            "destination": "/motion/61/index.html" },
-    { "source": "/qr/:token",          "destination": "/qr/index.html" },
-    { "source": "/system/console",     "destination": "/system/console/index.html" }
+    {
+      "source": "/qr/:token",
+      "destination": "/api/qr?token=:token"
+    },
+    {
+      "source": "/article",
+      "destination": "/article/index.html"
+    },
+    {
+      "source": "/rabbit-hole",
+      "destination": "/rabbit-hole/index.html"
+    },
+    {
+      "source": "/fragment-17",
+      "destination": "/fragment-17/index.html"
+    },
+    {
+      "source": "/echo/meridian",
+      "destination": "/fragment-17/index.html"
+    },
+    {
+      "source": "/fragment/echo-17",
+      "destination": "/fragment/echo-17/index.html"
+    },
+    {
+      "source": "/trace/horizon",
+      "destination": "/trace/horizon/index.html"
+    },
+    {
+      "source": "/trace/27",
+      "destination": "/trace/27/index.html"
+    },
+    {
+      "source": "/path/84",
+      "destination": "/path/84/index.html"
+    },
+    {
+      "source": "/echo/38",
+      "destination": "/echo/38/index.html"
+    },
+    {
+      "source": "/trace/71",
+      "destination": "/mirror/24/index.html"
+    },
+    {
+      "source": "/mirror/24",
+      "destination": "/mirror/24/index.html"
+    },
+    {
+      "source": "/reflection/61",
+      "destination": "/reflection/61/index.html"
+    },
+    {
+      "source": "/echo/83",
+      "destination": "/echo/83/index.html"
+    },
+    {
+      "source": "/trace/29",
+      "destination": "/trace/29/index.html"
+    },
+    {
+      "source": "/motion/61",
+      "destination": "/motion/61/index.html"
+    },
+    {
+      "source": "/after/88",
+      "destination": "/motion/61/index.html"
+    },
+    {
+      "source": "/home/31",
+      "destination": "/motion/61/index.html"
+    },
+    {
+      "source": "/system/console",
+      "destination": "/system/console/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/article",
+      "permanent": false
+    }
   ]
 }
