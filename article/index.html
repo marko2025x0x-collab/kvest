@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чому кролики іноді роблять те, чого від них ніхто не очікує?</title>
+  <meta name="description" content="Невелике дослідження про кроликів, людську цікавість і абсолютно непотрібне бажання все перевіряти." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       THEME & BASE
+       ============================================================ */
+    :root {
+      --bg:          #080808;
+      --bg-article:  #0d0d0d;
+      --text:        #e6e6de;
+      --text-muted:  #88887e;
+      --text-dim:    #505048;
+      --border:      rgba(255,255,255,0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       720px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg-article);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.06rem, 2.4vw, 1.22rem);
+      line-height: 1.85;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    /* ============================================================
+       ARTICLE WRAPPER & TYPOGRAPHY
+       ============================================================ */
+    .article-wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(3.5rem, 9vw, 7rem) clamp(1.5rem, 5vw, 2.5rem) 8rem;
+      position: relative;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .article-wrap.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .article-header {
+      margin-bottom: clamp(2.5rem, 6vw, 4rem);
+    }
+
+    .article-tag {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 1.5rem;
+    }
+
+    .article-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text);
+      margin-bottom: 1.2rem;
+      letter-spacing: -0.015em;
+    }
+
+    .article-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      font-style: italic;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 2.2rem;
+    }
+
+    .article-divider {
+      width: 48px;
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .article-body {
+      position: relative;
+    }
+
+    .article-body p {
+      margin-bottom: 1.5em;
+      color: var(--text);
+    }
+
+    .article-body p.muted {
+      color: var(--text-muted);
+    }
+
+    .article-body p.dialogue {
+      font-style: italic;
+      padding-left: 1.2rem;
+      border-left: 1px solid var(--border);
+      color: #f0f0ea;
+      margin: 1.8em 0;
+    }
+
+    .article-body p.quote {
+      font-size: 1.22em;
+      line-height: 1.5;
+      color: #ffffff;
+      margin: 1.6em 0;
+    }
+
+    .article-body p.spacer {
+      margin-top: 2.5em;
+    }
+
+    .clearfix::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    /* ============================================================
+       REUSABLE RABBIT & PAW SVG
+       ============================================================ */
+    .rabbit-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* ============================================================
+       SIDE-ALIGNED MINIMALIST ANIMATIONS (LEFT & RIGHT)
+       No bulky boxes, pure animated silhouettes & subtle lines
+       ============================================================ */
+    .side-anim {
+      width: 135px;
+      height: 85px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      pointer-events: none;
+      background: transparent;
+    }
+
+    .side-anim.right {
+      float: right;
+      margin: 0.2rem 0 1.2rem 1.8rem;
+    }
+
+    .side-anim.left {
+      float: left;
+      margin: 0.2rem 1.8rem 1.2rem 0;
+    }
+
+    /* ------------------------------------------------------------
+       01: КРОЛИК ЇСТЬ (СПРАВА)
+       ------------------------------------------------------------ */
+    .anim-01-eat .rabbit-actor {
+      position: absolute;
+      left: 0;
+      top: 25px;
+      width: 48px;
+      height: 38px;
+      animation: eatRabbitLoop 7s ease-in-out infinite;
+    }
+
+    .anim-01-eat .carrot-dot {
+      position: absolute;
+      left: 68px;
+      top: 42px;
+      width: 8px;
+      height: 5px;
+      background: #ff8c37;
+      border-radius: 2px 4px 4px 2px;
+      animation: carrotLoop 7s ease-in-out infinite;
+    }
+
+    @keyframes eatRabbitLoop {
+      0%   { transform: translateX(-55px); opacity: 0; }
+      14%  { transform: translateX(18px); opacity: 1; }
+      24%  { transform: translateX(18px) translateY(-2px); }
+      32%  { transform: translateX(18px) translateY(0); }
+      40%  { transform: translateX(18px) translateY(-2px); }
+      48%  { transform: translateX(18px) translateY(0); }
+      60%  { transform: translateX(18px) scale(1.04); opacity: 1; }
+      75%  { transform: translateX(140px); opacity: 0; }
+      100% { transform: translateX(140px); opacity: 0; }
+    }
+
+    @keyframes carrotLoop {
+      0%, 14%  { opacity: 0; transform: scale(0); }
+      20%, 45% { opacity: 1; transform: scale(1); }
+      50%, 100%{ opacity: 0; transform: scale(0); }
+    }
+
+    /* ------------------------------------------------------------
+       02: КРОЛИК СПИТЬ (ЗЛІВА)
+       ------------------------------------------------------------ */
+    .anim-02-sleep .rabbit-actor {
+      position: absolute;
+      left: 25px;
+      top: 30px;
+      width: 46px;
+      height: 36px;
+      animation: sleepRabbitLoop 6.5s ease-in-out infinite;
+    }
+
+    .anim-02-sleep .sleep-z {
+      position: absolute;
+      left: 55px;
+      top: 14px;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.45);
+      animation: sleepZLoop 6.5s ease-in-out infinite;
+    }
+
+    @keyframes sleepRabbitLoop {
+      0%   { transform: translateY(0); opacity: 1; }
+      18%  { transform: translateY(4px) scale(1.05, 0.84); }
+      32%  { transform: translateY(3px) scale(1.07, 0.88); }
+      46%  { transform: translateY(4px) scale(1.05, 0.84); }
+      60%  { transform: translateY(3px) scale(1.07, 0.88); }
+      72%  { transform: translateY(0) scale(1); }
+      80%  { transform: translateX(-90px) scale(0.9); opacity: 0; }
+      92%  { transform: translateX(30px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes sleepZLoop {
+      0%, 18%  { opacity: 0; transform: translateY(0) scale(0.7); }
+      32%, 58% { opacity: 0.7; transform: translateY(-7px) scale(1); }
+      70%, 100%{ opacity: 0; transform: translateY(-14px) scale(1.1); }
+    }
+
+    /* ------------------------------------------------------------
+       03: КРОЛИК ЗНИКАЄ ЗА ЛІНІЄЮ (СПРАВА)
+       ------------------------------------------------------------ */
+    .anim-03-vanish .thin-bar {
+      position: absolute;
+      right: 48px;
+      top: 10px;
+      bottom: 10px;
+      width: 1px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .anim-03-vanish .rabbit-actor {
+      position: absolute;
+      left: 0;
+      top: 28px;
+      width: 44px;
+      height: 34px;
+      animation: vanishRabbitLoop 6s ease-in-out infinite;
+    }
+
+    .anim-03-vanish .rabbit-corner {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      width: 32px;
+      height: 25px;
+      animation: cornerGhostLoop 6s ease-in-out infinite;
+    }
+
+    @keyframes vanishRabbitLoop {
+      0%   { transform: translateX(-40px); opacity: 0; }
+      15%  { transform: translateX(8px); opacity: 1; }
+      42%  { transform: translateX(52px); opacity: 1; }
+      48%  { transform: translateX(56px); opacity: 0; }
+      100% { transform: translateX(56px); opacity: 0; }
+    }
+
+    @keyframes cornerGhostLoop {
+      0%, 52%  { opacity: 0; transform: scaleX(-1); }
+      60%, 78% { opacity: 0.85; transform: scaleX(-1); }
+      88%, 100%{ opacity: 0; transform: scaleX(-1); }
+    }
+
+    /* ------------------------------------------------------------
+       04: КАРТОГРАФ (ЗЛІВА)
+       ------------------------------------------------------------ */
+    .anim-04-map svg.map-track {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      stroke: rgba(255,255,255,0.15);
+      stroke-width: 1;
+      fill: none;
+    }
+
+    .anim-04-map .rabbit-actor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 34px;
+      height: 27px;
+      animation: mapRabbitLoop 6s ease-in-out infinite;
+    }
+
+    @keyframes mapRabbitLoop {
+      0%   { transform: translate(5px, 15px) scale(0.75); opacity: 1; }
+      22%  { transform: translate(50px, 15px) scale(0.75); }
+      40%  { transform: translate(50px, 48px) scale(0.75); }
+      58%  { transform: translate(90px, 48px) scale(0.75); }
+      68%  { transform: translate(90px, 48px) scale(-0.75, 0.75); opacity: 1; }
+      74%  { transform: translate(90px, 48px) scale(-0.75, 0.75); opacity: 0; }
+      82%  { transform: translate(15px, 42px) scale(0.75); opacity: 0.85; }
+      92%  { transform: translate(15px, 42px) scale(0.75); opacity: 0; }
+      100% { transform: translate(5px, 15px) scale(0.75); opacity: 0; }
+    }
+
+    /* ------------------------------------------------------------
+       05: КОРОТШИЙ ШЛЯХ (СПРАВА)
+       ------------------------------------------------------------ */
+    .anim-05-short svg.path-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      stroke: rgba(255,255,255,0.12);
+      stroke-width: 1;
+      fill: none;
+    }
+
+    .anim-05-short .rabbit-long {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 34px;
+      height: 27px;
+      animation: shortPathLongLoop 5.5s ease-in-out infinite;
+    }
+
+    .anim-05-short .rabbit-direct {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 34px;
+      height: 27px;
+      animation: shortPathDirectLoop 5.5s ease-in-out infinite;
+    }
+
+    @keyframes shortPathLongLoop {
+      0%   { transform: translate(-30px, 4px) scale(0.75); opacity: 0; }
+      15%  { transform: translate(8px, 6px) scale(0.75); opacity: 1; }
+      36%  { transform: translate(45px, 0px) scale(0.75); opacity: 1; }
+      46%  { transform: translate(45px, 0px) scale(-0.75, 0.75); opacity: 1; }
+      54%  { transform: translate(45px, 0px) scale(-0.75, 0.75); opacity: 0; }
+      100% { transform: translate(45px, 0px); opacity: 0; }
+    }
+
+    @keyframes shortPathDirectLoop {
+      0%, 54%  { transform: translate(75px, 42px) scale(0.75); opacity: 0; }
+      60%, 78% { transform: translate(75px, 42px) scale(0.75); opacity: 1; }
+      90%      { transform: translate(118px, 42px) scale(0.75); opacity: 0; }
+      100%     { opacity: 0; }
+    }
+
+    /* ------------------------------------------------------------
+       06: «Я ТУТ ПОСИДЖУ» (ДИВАН - ЗЛІВА)
+       ------------------------------------------------------------ */
+    .anim-06-sofa svg.sofa-outline {
+      position: absolute;
+      left: 32px;
+      bottom: 12px;
+      width: 70px;
+      height: 38px;
+      stroke: rgba(255,255,255,0.22);
+      stroke-width: 1.2;
+      fill: none;
+    }
+
+    .anim-06-sofa .rabbit-actor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 38px;
+      height: 30px;
+      animation: sofaRabbitLoop 6.5s ease-in-out infinite;
+    }
+
+    .anim-06-sofa .rabbit-ghost {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 32px;
+      height: 25px;
+      animation: sofaRabbitGhostLoop 6.5s ease-in-out infinite;
+    }
+
+    @keyframes sofaRabbitLoop {
+      0%   { transform: translate(0px, 34px) scale(0.8); opacity: 1; clip-path: none; }
+      22%  { transform: translate(32px, 34px) scale(0.8); opacity: 1; clip-path: none; }
+      38%  { transform: translate(40px, 18px) scale(0.8); opacity: 1; clip-path: polygon(0 0, 100% 0, 100% 46%, 0 46%); }
+      55%  { transform: translate(40px, 28px) scale(0.8); opacity: 0; clip-path: polygon(0 0, 100% 0, 100% 46%, 0 46%); }
+      100% { opacity: 0; }
+    }
+
+    @keyframes sofaRabbitGhostLoop {
+      0%, 60%  { transform: translate(88px, 8px) scale(-0.75, 0.75); opacity: 0; }
+      68%, 85% { transform: translate(88px, 8px) scale(-0.75, 0.75); opacity: 0.85; }
+      94%, 100%{ opacity: 0; }
+    }
+
+    /* ------------------------------------------------------------
+       07: «КРОЛИК ПРОСТО ВИРІШИВ» (СПРАВА)
+       ------------------------------------------------------------ */
+    .anim-07-decided .rabbit-actor {
+      position: absolute;
+      left: 20px;
+      top: 24px;
+      width: 44px;
+      height: 35px;
+      animation: decidedRabbitLoop 5.5s ease-in-out infinite;
+    }
+
+    @keyframes decidedRabbitLoop {
+      0%   { transform: translateX(0) scale(0.85); opacity: 1; }
+      25%  { transform: translateX(0) scale(-0.85, 0.85); }
+      50%  { transform: translateX(0) scale(0.85); }
+      60%  { transform: translateX(0) scale(0.9); }
+      70%  { transform: translateX(115px) scale(0.95); opacity: 0; }
+      90%  { opacity: 0; }
+      100% { transform: translateX(0) scale(0.85); opacity: 1; }
+    }
+
+    /* ------------------------------------------------------------
+       08: «ПОРОЖНЄ МІСЦЕ» (ЗЛІВА)
+       ------------------------------------------------------------ */
+    .anim-08-empty .rabbit-actor {
+      position: absolute;
+      left: 35px;
+      top: 24px;
+      width: 44px;
+      height: 35px;
+      animation: emptySpaceRabbitLoop 5s ease-in-out infinite;
+    }
+
+    @keyframes emptySpaceRabbitLoop {
+      0%, 45%  { opacity: 0; transform: scale(0.85); }
+      48%, 70% { opacity: 0.85; transform: scale(0.85); }
+      71%, 100%{ opacity: 0; transform: scale(0.85); }
+    }
+
+    /* ============================================================
+       FINAL SEQUENCE ZONE & INTERACTIVE PAW
+       ============================================================ */
+    .final-stage-wrap {
+      position: relative;
+      margin-top: 5rem;
+      padding-top: 3rem;
+      min-height: 140px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      overflow: hidden;
+    }
+
+    .final-runner-rabbit {
+      position: absolute;
+      bottom: 45px;
+      left: -80px;
+      width: 60px;
+      height: 48px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .paw-trail-container {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      height: 50px;
+      pointer-events: none;
+    }
+
+    .trail-paw {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .trail-paw svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255,255,255,0.22);
+    }
+
+    /* Last interactive paw */
+    .final-interactive-paw {
+      position: absolute;
+      bottom: 14px;
+      right: clamp(20px, 8vw, 60px);
+      width: 24px;
+      height: 24px;
+      opacity: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 20;
+      transition: opacity 1.2s ease, transform 0.4s ease, filter 0.4s ease;
+    }
+
+    .final-interactive-paw svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255,255,255,0.32);
+      transition: fill 0.4s ease;
+    }
+
+    .final-interactive-paw:hover {
+      opacity: 0.95 !important;
+      transform: scale(1.25);
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.5));
+    }
+
+    .final-interactive-paw:hover svg {
+      fill: #ffffff;
+    }
+
+    .final-interactive-paw.revealed {
+      opacity: 0.42;
+      animation: subtlePawGlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes subtlePawGlow {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50%       { opacity: 0.65; transform: scale(1.08); filter: drop-shadow(0 0 4px rgba(255,255,255,0.25)); }
+    }
+
+    /* Screen Transition Overlay */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #030303;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ============================================================
+       RESPONSIVE ADJUSTMENTS
+       ============================================================ */
+    @media (max-width: 580px) {
+      .side-anim {
+        width: 110px;
+        height: 72px;
+      }
+      .side-anim.right { margin: 0.1rem 0 0.8rem 1rem; }
+      .side-anim.left { margin: 0.1rem 1rem 0.8rem 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen transition overlay -->
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <!-- Reusable SVG symbol template -->
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <div class="article-wrap" id="articleWrap">
+
+    <!-- Header -->
+    <header class="article-header">
+      <div class="article-tag">Поведінка тварин · Спостереження · Природа речей</div>
+      <h1 class="article-title">Чому кролики іноді роблять те, чого від них ніхто не очікує?</h1>
+      <p class="article-subtitle">Невелике дослідження про кроликів, людську цікавість і абсолютно непотрібне бажання все перевіряти.</p>
+      <div class="article-divider"></div>
+    </header>
+
+    <!-- Body text -->
+    <article class="article-body">
+      <p>Привіт :)</p>
+      <p>Якщо ти вже читаєш цю статтю, значить, тебе сюди щось привело.</p>
+      <p>Можливо, цікавість.</p>
+      <p>Можливо, випадковість.</p>
+      <p>А можливо, ти просто побачила QR-код і вирішила перевірити, що станеться, якщо його відсканувати.</p>
+      <p>Це, до речі, цілком нормальна поведінка.</p>
+      <p>Принаймні, так кажуть дослідники.</p>
+      <p class="muted">Ну… деякі.</p>
+      <p>Але сьогодні поговоримо про набагато цікавіше питання.</p>
+      <p>Про кроликів.</p>
+
+      <!-- 01: СПРАВА — КРОЛИК ЇСТЬ -->
+      <div class="side-anim right anim-01-eat" aria-hidden="true">
+        <div class="rabbit-actor">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+        <div class="carrot-dot"></div>
+      </div>
+
+      <p class="quote">Кролики — дивні створіння.</p>
+      <p>Не в поганому сенсі. Просто з ними іноді трапляються речі, які важко пояснити стандартними уявленнями про те, як повинна поводитися невелика пухнаста тварина.</p>
+      
+      <div class="clearfix"></div>
+
+      <!-- 02: ЗЛІВА — КРОЛИК СПИТЬ -->
+      <div class="side-anim left anim-02-sleep" aria-hidden="true">
+        <div class="rabbit-actor">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+        <span class="sleep-z">z z</span>
+      </div>
+
+      <p>Наприклад, більшість кроликів поводяться цілком передбачувано: їдять, сидять, зрідка стрибають, уважно дивляться на все навколо маленькими очима, які, здається, вже давно знають щось, чого не знаємо ми.</p>
+      <p>Але час від часу — і це задокументовано достатньою кількістю дуже здивованих очевидців — кролик раптом вирішує піти туди, куди, здавалося б, йому зовсім не треба.</p>
+      
+      <div class="clearfix"></div>
+
+      <p class="muted">Не тому що там їжа.</p>
+      <p class="muted">Не тому що там небезпека.</p>
+      <p>Просто — туди.</p>
+      <p>Іноді ще цікавіше.</p>
+
+      <!-- 03: СПРАВА — КРОЛИК ЗНИКАЄ ЗА ЛІНІЄЮ -->
+      <div class="side-anim right anim-03-vanish" aria-hidden="true">
+        <div class="thin-bar"></div>
+        <div class="rabbit-actor">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+        <div class="rabbit-corner">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+      </div>
+
+      <p>Деякі люди стверджують, що бачили кролика в одному місці, відверталися буквально на кілька секунд — і після цього кролика вже не було.</p>
+      <p class="muted">Ні сліду.</p>
+      <p class="muted">Ні звуку.</p>
+      <p class="muted">Ні пояснення.</p>
+
+      <p>А потім він чомусь з'являвся в іншому кінці кімнати.</p>
+      <p>Або за дверима.</p>
+      <p>Або взагалі в місці, де його фізично не мало бути.</p>
+
+      <div class="clearfix"></div>
+
+      <p class="muted">Звідки він прийшов?</p>
+      <p class="muted">Куди пішов?</p>
+      <p class="muted">Чому поводиться так, ніби це абсолютно нормально?</p>
+
+      <p>На ці питання наука поки що має дуже стриману відповідь:</p>
+      <p class="dialogue">«Ми не знаємо».</p>
+      <p>І, чесно кажучи, це одна з найчесніших відповідей науки.</p>
+
+      <!-- 04: ЗЛІВА — КАРТОГРАФ -->
+      <div class="side-anim left anim-04-map" aria-hidden="true">
+        <svg class="map-track">
+          <path d="M 5 25 L 60 25 L 60 58 L 105 58" />
+          <circle cx="5" cy="25" r="2" fill="rgba(255,255,255,0.3)"/>
+          <line x1="105" y1="50" x2="105" y2="66" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+        </svg>
+        <div class="rabbit-actor">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+      </div>
+
+      <p>Зоологи мають для незвичайної поведінки кроликів кілька пояснень.</p>
+      <p>Деякі пишуть про «орієнтовний рефлекс» — вроджену реакцію на нове.</p>
+      <p>Інші говорять про те, що у кроликів добре розвинене просторове мислення й вони постійно «картографують» свою територію.</p>
+      <p>Треті просто знизують плечима і кажуть, що кролики взагалі часто роблять речі без очевидної причини, і в цьому немає нічого особливого.</p>
+
+      <div class="clearfix"></div>
+
+      <p>Але є ще одна теорія.</p>
+      <p>Її ніхто особливо не захищає вголос.</p>
+      <p>Можливо, тому що звучить вона трохи дивно.</p>
+      <p>Але повністю відкинути її теж якось не виходить.</p>
+
+      <p class="quote">Кролики, можливо, просто знають щось, чого ми не знаємо.</p>
+
+      <p>Звучить безглуздо.</p>
+      <p>Звичайно.</p>
+      <p>Абсолютно.</p>
+      <p>Але подумайте.</p>
+
+      <p>Якби ви постійно тримали вуха настовбурченими й чули звуки на частотах, недоступних людині, якби у вас був нюх, здатний відчути запах за сотні метрів, і якби ви природно бачили периферію краще, ніж центр — ви б теж час від часу ходили «не туди» з точки зору оточуючих.</p>
+
+      <!-- 05: СПРАВА — КОРОТШИЙ ШЛЯХ -->
+      <div class="side-anim right anim-05-short" aria-hidden="true">
+        <svg class="path-lines">
+          <path d="M 8 18 Q 50 4 75 18 T 120 18" stroke-dasharray="2,2"/>
+          <path d="M 8 55 L 120 55"/>
+          <circle cx="120" cy="55" r="2.5" fill="rgba(255,255,255,0.4)"/>
+        </svg>
+        <div class="rabbit-long">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+        <div class="rabbit-direct">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+      </div>
+
+      <p>Можливо, «не туди» — це просто питання перспективи.</p>
+      <p>Або кролик просто знає коротший шлях.</p>
+
+      <p>Є ще один цікавий феномен.</p>
+      <p>Люди, які довго живуть поряд із кроликами, помічають, що ті іноді реагують на настрій господаря раніше, ніж сам господар усвідомлює свій стан.</p>
+
+      <div class="clearfix"></div>
+
+      <!-- 06: ЗЛІВА — Я ТУТ ПОСИДЖУ (ДИВАН) -->
+      <div class="side-anim left anim-06-sofa" aria-hidden="true">
+        <svg class="sofa-outline">
+          <rect x="25" y="10" width="40" height="24" rx="3"/>
+          <line x1="25" y1="26" x2="65" y2="26"/>
+        </svg>
+        <div class="rabbit-actor">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+        <div class="rabbit-ghost">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+      </div>
+
+      <p>Кролик може підійти й просто сісти поруч.</p>
+      <p>Або, навпаки, відійти й сховатися за диван.</p>
+      <p class="muted">Жодних очевидних причин.</p>
+      <p class="muted">Жодних пояснень.</p>
+
+      <p class="dialogue">«Я тут посиджу».</p>
+      <p class="dialogue">«Все, мене тут більше немає».</p>
+
+      <p>І знову незрозуміло, куди він подівся.</p>
+
+      <div class="clearfix"></div>
+
+      <p>Деякі дослідники пов'язують це з мікровиразами обличчя й мімікою, яку кролики навчаються «читати» краще, ніж ми звикли думати.</p>
+      <p>Інші вважають, що справа в зміні запаху тіла під час стресу.</p>
+      <p>Хтось взагалі каже, що кролики просто більш уважні до навколишнього середовища, ніж ми звикли думати.</p>
+
+      <!-- 07: СПРАВА — КРОЛИК ПРОСТО ВИРІШИВ -->
+      <div class="side-anim right anim-07-decided" aria-hidden="true">
+        <div class="rabbit-actor">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+      </div>
+
+      <p>Є й менш наукова версія:</p>
+      <p class="quote">кролик просто вирішив.</p>
+      <p>І, можливо, саме це пояснення найчастіше працює.</p>
+      <p>Що цікаво — жодна з цих теорій не суперечить одна одній.</p>
+      <p>Вони всі можуть бути правдою одночасно.</p>
+
+      <div class="clearfix"></div>
+
+      <!-- 08: ЗЛІВА — ПОРОЖНЄ МІСЦЕ -->
+      <div class="side-anim left anim-08-empty" aria-hidden="true">
+        <div class="rabbit-actor">
+          <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+        </div>
+      </div>
+
+      <p>Може виявитися, що кролики просто інакше сприймають дійсність.</p>
+      <p class="muted">Не краще.</p>
+      <p class="muted">Не гірше.</p>
+      <p>Просто — інакше.</p>
+
+      <p>Можливо, для них кімната — це не просто кімната.</p>
+      <p>Можливо, двері — це не просто двері.</p>
+      <p>Можливо, місце, куди ми дивимося і бачимо порожній простір, для кролика зовсім не порожнє.</p>
+
+      <div class="clearfix"></div>
+
+      <p>А можливо, кролик просто пішов їсти.</p>
+      <p class="muted">Не будемо виключати й цей варіант.</p>
+
+      <p class="spacer">Тому якщо одного разу ви побачите, як кролик раптом рушить кудись рішуче й без очевидної причини — можливо, не варто відразу шукати пояснення.</p>
+      <p class="muted">Не кличте його.</p>
+      <p class="muted">Не біжіть за ним.</p>
+      <p class="muted">Не намагайтеся логічно пояснити, чому саме туди.</p>
+
+      <p>І особливо не відводьте від нього погляд.</p>
+      <p>Бо іноді кролики мають дивну звичку зникати саме тоді, коли ти перестаєш дивитися.</p>
+      <p>А потім з'являтися зовсім не там, де ти очікуєш.</p>
+
+      <p class="muted">Звідки вони приходять?</p>
+      <p class="muted">Куди йдуть?</p>
+      <p class="muted">Чому завжди виглядають так, ніби це ти щось пропустила?</p>
+
+      <p>Поки що достовірної відповіді немає.</p>
+      <p>Тож якщо одного разу побачиш білого кролика, який кудись поспішає...</p>
+      <p>можливо, не варто його зупиняти.</p>
+      <p>Просто подивись, куди він іде.</p>
+
+      <p class="spacer">Хоча, звісно...</p>
+      <p>це вже на твій розсуд. 🐇</p>
+    </article>
+
+    <!-- FINAL SEQUENCE ZONE -->
+    <div class="final-stage-wrap" id="finalStage" aria-hidden="true">
+      <div class="final-runner-rabbit" id="finalRabbit">
+        <svg class="rabbit-svg"><use href="#rabbit-symbol"/></svg>
+      </div>
+
+      <div class="paw-trail-container" id="pawTrail">
+        <div class="trail-paw" style="left: 15%; bottom: 20px;" id="tp1"><svg><use href="#paw-symbol"/></svg></div>
+        <div class="trail-paw" style="left: 32%; bottom: 14px;" id="tp2"><svg><use href="#paw-symbol"/></svg></div>
+        <div class="trail-paw" style="left: 50%; bottom: 22px;" id="tp3"><svg><use href="#paw-symbol"/></svg></div>
+        <div class="trail-paw" style="left: 68%; bottom: 16px;" id="tp4"><svg><use href="#paw-symbol"/></svg></div>
+      </div>
+
+      <!-- Last interactive paw -->
+      <div class="final-interactive-paw" id="finalPaw" role="button" tabindex="0" aria-label="Слід кролика">
+        <svg><use href="#paw-symbol"/></svg>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TARGET_URL = '/rabbit-hole';
+
+      /* ============================================================
+         FINAL SEQUENCE (TRIGGERS WHEN USER REACHES BOTTOM)
+         ============================================================ */
+      const finalStage = document.getElementById('finalStage');
+      let finalPlayed = false;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !finalPlayed) {
+            finalPlayed = true;
+            runFinalSequence();
+          }
+        });
+      }, { threshold: 0.2 });
+
+      if (finalStage) observer.observe(finalStage);
+
+      function runFinalSequence() {
+        const r = document.getElementById('finalRabbit');
+        const p1 = document.getElementById('tp1');
+        const p2 = document.getElementById('tp2');
+        const p3 = document.getElementById('tp3');
+        const p4 = document.getElementById('tp4');
+        const finalPaw = document.getElementById('finalPaw');
+        if (!r) return;
+
+        // 1. Кролик з'являється і повільно йде
+        setTimeout(() => {
+          r.style.opacity = '1';
+          r.style.transition = 'transform 3.2s cubic-bezier(0.2, 0.8, 0.4, 1)';
+          r.style.transform = 'translateX(280px)';
+        }, 500);
+
+        // 2. Зупиняється, дивиться на користувача
+        setTimeout(() => {
+          r.style.transform = 'translateX(280px) scale(1.08)';
+        }, 3800);
+
+        // 3. Віддаляється / зменшується і зникає
+        setTimeout(() => {
+          r.style.transition = 'transform 2s ease-in, opacity 1.6s ease';
+          r.style.transform = 'translateX(280px) scale(0.2)';
+          r.style.opacity = '0';
+        }, 4900);
+
+        // 4. Пауза ~1.5с -> Пробігає через екран
+        setTimeout(() => {
+          r.style.transition = 'none';
+          r.style.transform = 'translateX(-80px) scale(1)';
+          r.style.opacity = '0';
+
+          setTimeout(() => {
+            r.style.opacity = '1';
+            r.style.transition = 'transform 1.8s cubic-bezier(0.4, 0, 0.2, 1)';
+            r.style.transform = 'translateX(700px)';
+          }, 50);
+        }, 7000);
+
+        // 5. З'являються сліди лап
+        setTimeout(() => { if (p1) p1.style.opacity = '0.35'; }, 7600);
+        setTimeout(() => { if (p2) p2.style.opacity = '0.30'; }, 7900);
+        setTimeout(() => { if (p3) p3.style.opacity = '0.25'; }, 8200);
+        setTimeout(() => { if (p4) p4.style.opacity = '0.20'; }, 8500);
+
+        // 6. Останній слід активується і залишається
+        setTimeout(() => {
+          if (finalPaw) {
+            finalPaw.classList.add('revealed');
+          }
+        }, 9000);
+      }
+
+      /* ============================================================
+         CLICK ON FINAL PAW -> TRANSITION
+         ============================================================ */
+      const finalPaw = document.getElementById('finalPaw');
+      const articleWrap = document.getElementById('articleWrap');
+      const transOverlay = document.getElementById('transOverlay');
+      const finalRabbit = document.getElementById('finalRabbit');
+      let transitioning = false;
+
+      function handleTransition() {
+        if (transitioning) return;
+        transitioning = true;
+
+        if (articleWrap) articleWrap.classList.add('fading-out');
+
+        if (finalRabbit) {
+          finalRabbit.style.transition = 'none';
+          finalRabbit.style.transform = 'translateX(300px) scale(0.9)';
+          finalRabbit.style.opacity = '0';
+          setTimeout(() => {
+            finalRabbit.style.opacity = '1';
+            finalRabbit.style.transition = 'transform 1.2s ease-in, opacity 0.8s ease';
+            finalRabbit.style.transform = 'translateX(800px) scale(0.7)';
+            finalRabbit.style.opacity = '0';
+          }, 80);
+        }
+
+        setTimeout(() => {
+          if (transOverlay) transOverlay.classList.add('active');
+        }, 500);
+
+        setTimeout(() => {
+          if (finalPaw) finalPaw.style.opacity = '0';
+        }, 800);
+
+        setTimeout(() => {
+          window.location.href = TARGET_URL;
+        }, 1400);
+      }
+
+      if (finalPaw) {
+        finalPaw.addEventListener('click', handleTransition);
+        finalPaw.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleTransition();
+          }
+        });
+      }
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:          #050505;
+      --text:        #ededeb;
+      --text-muted:  #888880;
+      --border:      rgba(255, 255, 255, 0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       680px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; color-scheme: dark; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.15rem, 2.8vw, 1.35rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .container.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .line-block {
+      margin-bottom: 2.2rem;
+    }
+
+    p { margin-bottom: 1rem; color: var(--text); }
+    p.muted { color: var(--text-muted); }
+
+    .paw-unlock-btn {
+      display: inline-block;
+      width: 38px;
+      height: 38px;
+      margin: 3.5rem auto 0;
+      cursor: pointer;
+      opacity: 0.85;
+      animation: pawPulse 2.4s ease-in-out infinite;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .paw-unlock-btn svg { width: 100%; height: 100%; fill: #ffffff; }
+    .paw-unlock-btn:hover { transform: scale(1.25); opacity: 1; }
+
+    @keyframes pawPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50%       { transform: scale(1.15); opacity: 1; }
+    }
+
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .transition-overlay.active { opacity: 1; pointer-events: auto; }
+  </style>
+</head>
+<body>
+
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <svg style="display:none;">
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <main class="container" id="mainContainer">
+
+    <div class="line-block">
+      <p>Тепер ти знаєш одну важливу річ.</p>
+    </div>
+
+    <div class="line-block">
+      <p class="muted">Іноді правильна відповідь знаходиться не в речах.</p>
+      <p>А в людях.</p>
+    </div>
+
+    <div class="line-block">
+      <p class="muted">Іноді цього достатньо.</p>
+    </div>
+
+    <div class="paw-unlock-btn" id="pawBtn" role="button" tabindex="0" aria-label="Слід лапи">
+      <svg><use href="#paw-symbol"/></svg>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const pawBtn = document.getElementById('pawBtn');
+      const container = document.getElementById('mainContainer');
+      const overlay = document.getElementById('transOverlay');
+
+      localStorage.setItem('quest_stage_06_complete', 'true');
+
+      pawBtn.addEventListener('click', () => {
+        if (container) container.classList.add('fading-out');
+        if (overlay) overlay.classList.add('active');
+
+        setTimeout(() => {
+          window.location.href = '/motion/61';
+        }, 1200);
+      });
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>

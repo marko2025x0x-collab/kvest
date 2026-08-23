@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0d0e12;
+      --panel: #161820;
+      --panel-hover: #1e212b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(255, 255, 255, 0.25);
+      --text: #f0f2f5;
+      --text-muted: #8b92a5;
+      --accent: #4e75ff;
+      --accent-hover: #6385ff;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 8px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Auth Screen */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .auth-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .auth-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.75rem 1.4rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      width: 100%;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: auto;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      width: auto;
+    }
+    .btn-success:hover { background: rgba(16, 185, 129, 0.3); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      width: auto;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    /* Admin Dashboard Layout */
+    .app-header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-badge {
+      background: rgba(78, 117, 255, 0.15);
+      color: var(--accent);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .app-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: var(--panel-hover);
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 2rem clamp(1.5rem, 4vw, 3rem);
+      overflow-y: auto;
+    }
+
+    .view-section {
+      display: none;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .section-header {
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+
+    /* 2-Column Editable Card Layout with Explanatory Right Panel */
+    .card-two-col {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.8rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .card-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+    .guide-aside {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 1.2rem;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+    .guide-aside h4 {
+      color: #ffffff;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .guide-aside strong {
+      color: #ededeb;
+    }
+    .guide-aside code {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.15rem 0.35rem;
+      border-radius: 3px;
+      color: #38bdf8;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+    }
+    .guide-aside .guide-block {
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .guide-aside .guide-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .photo-slot-card {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      height: 180px;
+      background: #08090c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-preview-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-info {
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .photo-slot-num {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .photo-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .photo-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .file-drop-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(255,255,255,0.01);
+      margin-bottom: 1.5rem;
+    }
+
+    .file-drop-area:hover, .file-drop-area.drag-over {
+      border-color: var(--accent);
+      background: rgba(78, 117, 255, 0.04);
+    }
+
+    .media-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .media-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .media-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: middle;
+    }
+
+    .media-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .badge-image { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .badge-video { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; }
+    .badge-audio { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+    .badge-active { background: rgba(16, 185, 129, 0.25); color: #10b981; font-weight: 600; }
+
+    /* Lightbox Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 90vw;
+      max-height: 85vh;
+    }
+
+    .modal-content img, .modal-content video {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--success);
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 10001;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Auth Screen -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-title">System Console</div>
+      <div class="auth-subtitle">ARG Control & Media Management</div>
+      <form id="authForm">
+        <div class="form-group">
+          <label class="form-label" for="pinInput">Security Key / PIN</label>
+          <input type="password" class="form-input" id="pinInput" placeholder="Enter access key (default: 2026)" autocomplete="current-password" autofocus />
+        </div>
+        <button type="submit" class="btn" id="loginBtn">Authenticate</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Header -->
+  <header class="app-header">
+    <div class="brand-logo">
+      <span>Console</span>
+      <span class="brand-badge">ARG Admin</span>
+    </div>
+    <div>
+      <button class="btn btn-secondary" id="logoutBtn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Exit</button>
+    </div>
+  </header>
+
+  <!-- App Body Layout -->
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="nav-item" data-view="view-guide">
+        <span>📖</span> Інструкція та Гід
+      </div>
+      <div class="nav-item active" data-view="view-three-places">
+        <span>📸</span> Three Places
+      </div>
+      <div class="nav-item" data-view="view-audio">
+        <span>🎧</span> Audio Stage
+      </div>
+      <div class="nav-item" data-view="view-media">
+        <span>📁</span> Media Library
+      </div>
+      <div class="nav-item" data-view="view-answers">
+        <span>🧩</span> Puzzle Answers
+      </div>
+      <div class="nav-item" data-view="view-qr">
+        <span>📱</span> Dynamic QR Codes
+      </div>
+      <div class="nav-item" data-view="view-finale">
+        <span>🎬</span> Finale
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- 0. COMPREHENSIVE GUIDE & INSTRUCTIONS -->
+      <section class="view-section" id="view-guide">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">📖 Повний посібник адміністратора квесту</h1>
+            <p class="section-desc">Детальний опис того, як влаштований квест, що і як налаштовувати на кожному етапі.</p>
+          </div>
+        </div>
+
+        <!-- Quest Map Card -->
+        <div class="card" style="border-left: 4px solid var(--accent); margin-bottom: 2rem;">
+          <h2 class="card-title" style="color: #fff; font-size: 1.25rem;">🗺️ Загальна карта проходження квесту</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+            Квест поєднує цифрові загадки на телефоні та фізичний пошук підказок у квартирі:
+          </p>
+          
+          <div style="display: grid; gap: 0.8rem; font-size: 0.9rem;">
+            <div style="background: rgba(255,255,255,0.03); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--border);">
+              <strong style="color: var(--accent);">1. Початок (/article ➔ /rabbit-hole ➔ /fragment-17):</strong> 
+              Стаття про кроликів, стрибок у нору, Caesar-шифр («ШУКАЙ ТАМ, ДЕ КРОЛИК НЕ ЗАЛИШАЄ СЛІДІВ»).
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--border);">
+              <strong style="color: var(--accent);">2. Перший конверт (/fragment/echo-17):</strong> 
+              Числа <code>15 — 21 — 19 — 16 — 11 — 15</code>. Введення слова <strong>КРОЛИК</strong> відкриває наступний крок.
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--border);">
+              <strong style="color: var(--accent);">3. Три місця у квартирі (/trace/horizon ➔ /trace/27):</strong> 
+              3 фотографії квартири (книжкова полиця, підвіконня, диван). Андріана знаходить там 3 фізичних кроликів з UV-фігурами і вводить їх порядок (наприклад <code>□ △ ◇</code>).
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--border);">
+              <strong style="color: var(--accent);">4. Аудіо & 3 літери (/path/84 ➔ /echo/38):</strong> 
+              Прослуховування аудіозагадки, введення цифр (наприклад <code>3 1 2</code>). Повернення до 3-х місць у знайденому порядку дає слово <strong>ТІНЬ</strong>.
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--border);">
+              <strong style="color: var(--accent);">5. Дзеркало (/mirror/24):</strong> 
+              Перевернутий текст. Пошук біля справжнього дзеркала знаходить папірець із кодом <strong>24</strong>.
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--border);">
+              <strong style="color: var(--accent);">6. Годинник & QR-код #1 (/reflection/61):</strong> 
+              Часові координати розшифровуються як <strong>КУХНЯ</strong>. На кухні біля годинника знаходиться фізичний QR-код.
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--border);">
+              <strong style="color: var(--accent);">7. Людина & QR-код #2 (/echo/83 ➔ /trace/29):</strong> 
+              Андріана підходить до реальної людини і питає відповідь (наприклад <strong>ТАМ, ДЕ ПОЧАЛОСЯ</strong>), знаходить другий QR-код.
+            </div>
+
+            <div style="background: rgba(255,255,255,0.05); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid #f472b6;">
+              <strong style="color: #f472b6;">8. Гранд-Фінал (/motion/61):</strong> 
+              Повний перехід від темряви до свята, конфеті, привітання «З Днем Народження, Андріано!», кнопка «🐇 ВІДКРИТИ» та завантажене відеопривітання!
+            </div>
+          </div>
+        </div>
+
+        <!-- Section by Section Configuration Cards -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">📸 1. Розділ «Three Places» (Три місця у квартирі)</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            <strong>Що тут налаштовується:</strong> 3 реальні фотографії вашої квартири, де будуть заховані фізичні фігурки кроликів або підказки.
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.5rem; line-height: 1.8;">
+            <li>Натисніть <strong>«Upload»</strong> на будь-якому з 3-х слотів, щоб завантажити фото з телефону чи комп'ютера.</li>
+            <li>Фото відображаються чистими, без жодних підказок чи зайвих написів.</li>
+            <li>Кнопка <strong>«Reset to Sample Previews»</strong> повертає мінімалістичні схематичні малюнки.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">🎧 2. Розділ «Audio Stage» (Аудіозагадка)</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            <strong>Що тут налаштовується:</strong> Аудіофайл, який відтворюватиметься на сторінці <code>/path/84</code>.
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.5rem; line-height: 1.8;">
+            <li>Перетягніть або виберіть файл у форматі <strong>MP3, WAV, OGG, WEBM</strong>.</li>
+            <li>У таблиці нижче натисніть <strong>«Зробити активним»</strong> на потрібному файлі (біля нього з'явиться зелена позначка <code>ACTIVE</code>).</li>
+            <li>Гравець зможе вмикати та слухати цей файл на сторінці <code>/path/84</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">🧩 3. Розділ «Puzzle Answers» (Правильні відповіді та слова)</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            <strong>Тут ви можете змінити будь-яке слово, код або комбінацію:</strong>
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.5rem; line-height: 1.8;">
+            <li><strong>Етап 1 (/fragment/echo-17):</strong> зміна чисел (за замовчуванням <code>15 — 21 — 19 — 16 — 11 — 15</code>) та слова (<code>КРОЛИК</code>).</li>
+            <li><strong>Етап 2 (/trace/27):</strong> вибір послідовності UV-фігур кроликів (наприклад <code>□ △ ◇</code>) з живим переглядом.</li>
+            <li><strong>Етап 3 (/path/84 & /echo/38):</strong> числова послідовність аудіо (<code>3 1 2</code>) та слово знайдених літер (<code>ТІНЬ</code>).</li>
+            <li><strong>Етап 4 (/mirror/24):</strong> прихована дзеркальна фраза, код на дзеркалі (<code>24</code>) та час появи підказок у секундах.</li>
+            <li><strong>Етап 5 (/reflection/61):</strong> слово годинника (<code>КУХНЯ</code>) та час появи підказок.</li>
+            <li><strong>Етап 6 (/echo/83):</strong> питання до людини та список правильних варіантів відповідей через кому.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">📱 4. Розділ «Dynamic QR Codes» (Генерація та Друк QR)</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            <strong>Як користуватися динамічними QR-кодами з кроликом по центру:</strong>
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.5rem; line-height: 1.8;">
+            <li>Натисніть <strong>«PNG»</strong>, щоб завантажити готове зображення високої якості з білим кроликом по центру.</li>
+            <li>Натисніть <strong>«Print»</strong>, щоб роздрукувати акуратну картку з QR-кодом на принтері.</li>
+            <li><strong>Кнопка «Regenerate»:</strong> якщо ви хочете змінити QR-код або зробити старий недійсним — натисніть Regenerate. Старий QR миттєво покаже «Цей слід згас», а новий почне працювати.</li>
+            <li><strong>Кнопка «Deactivate»:</strong> тимчасово вимикає або вмикає QR-код.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+          <h2 class="card-title">🎬 5. Розділ «Finale» (Святковий Фінал)</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            <strong>Як підготувати грандіозний фінал:</strong>
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.5rem; line-height: 1.8;">
+            <li>Введіть святковий заголовок (наприклад: <code>З ДНЕМ НАРОДЖЕННЯ, АНДРІАНО! 🎉</code>).</li>
+            <li>Завантажте готове святкове відеопривітання (MP4 або WEBM).</li>
+            <li>Натисніть кнопку <strong>«🎉 Відкрити Preview фіналу»</strong>, щоб подивитися повну анімацію зі святом, конфеті та відео, ніби ви проходите квест!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 1. THREE PLACES COLLECTION -->
+      <section class="view-section active" id="view-three-places">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Three Places Collection</h1>
+            <p class="section-desc">Upload real apartment photos for the stage with 3 rabbits & UV markings.</p>
+          </div>
+          <button class="btn btn-secondary" id="resetDefaultsBtn">Reset to Sample Previews</button>
+        </div>
+
+        <div class="photo-grid" id="threePlacesGrid">
+          <!-- Photo cards injected by JS -->
+        </div>
+      </section>
+
+      <!-- 2. AUDIO STAGE MANAGER -->
+      <section class="view-section" id="view-audio">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Audio Stage Management</h1>
+            <p class="section-desc">Upload and manage atmospheric audio files (MP3, WAV, OGG, WEBM) for the audio clue stage.</p>
+          </div>
+        </div>
+
+        <div class="file-drop-area" id="audioDropArea">
+          <p style="font-size: 1.1rem; font-weight: 500; margin-bottom: 0.4rem;">Завантажити аудіофайл підказки</p>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">Підтримуються: MP3, WAV, OGG, WEBM</p>
+          <input type="file" id="audioFileInput" accept="audio/mp3,audio/wav,audio/ogg,audio/webm,audio/mpeg" style="display:none;" />
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Завантажені аудіофайли</h2>
+          <table class="media-table">
+            <thead>
+              <tr>
+                <th>Плеєр</th>
+                <th>Назва</th>
+                <th>Формат</th>
+                <th>Розмір</th>
+                <th>Статус</th>
+                <th>Дії</th>
+              </tr>
+            </thead>
+            <tbody id="audioTableBody">
+              <!-- Audio rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. MEDIA LIBRARY -->
+      <section class="view-section" id="view-media">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Media Library</h1>
+            <p class="section-desc">Manage all project photos, videos, and clues (JPG, PNG, WEBP, MP4, WEBM).</p>
+          </div>
+        </div>
+
+        <div class="file-drop-area" id="mediaDropArea">
+          <p style="font-size: 1.1rem; font-weight: 500; margin-bottom: 0.4rem;">Drag & drop media files here</p>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">or click to browse from device</p>
+          <input type="file" id="mediaFileInput" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,audio/*" style="display:none;" />
+        </div>
+
+        <div class="card">
+          <table class="media-table">
+            <thead>
+              <tr>
+                <th>Preview</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mediaTableBody">
+              <!-- Media items injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. PUZZLE ANSWERS -->
+      <section class="view-section" id="view-answers">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">🧩 Puzzle Configuration & Answers</h1>
+            <p class="section-desc">Налаштування правильних відповідей, слів, чисел та маршрутів для всіх етапів квесту.</p>
+          </div>
+        </div>
+
+        <!-- Quick Jump Bar -->
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.8rem; background: rgba(0,0,0,0.3); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border);">
+          <a href="#card-echo17" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">1. /fragment/echo-17 (Конверт)</a>
+          <a href="#card-trace27" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">2. /trace/27 (UV-фігури)</a>
+          <a href="#card-echo38" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">3. /echo/38 (Аудіо/3 літери)</a>
+          <a href="#card-mirror24" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">4. /mirror/24 (Дзеркало)</a>
+          <a href="#card-reflection61" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">5. /reflection/61 (Годинник)</a>
+          <a href="#card-echo83" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">6. /echo/83 (Людина)</a>
+        </div>
+
+        <!-- Level 01 Return Stage Settings (/fragment/echo-17) -->
+        <div class="card" id="card-echo17" style="border-left: 4px solid #38bdf8; margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 class="card-title" style="margin: 0; color: #fff;">1. Проміжний етап 1: Перший конверт (/fragment/echo-17)</h2>
+            <span class="badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8;">/fragment/echo-17</span>
+          </div>
+
+          <div class="card-two-col">
+            <!-- Left: Inputs -->
+            <div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                Налаштування числової послідовності на екрані, секретного слова відповіді з конверта та цільового маршруту.
+              </p>
+
+              <div class="form-group">
+                <label class="form-label" for="echo17SeqInput">Числова послідовність на сторінці</label>
+                <input type="text" class="form-input" id="echo17SeqInput" value="15 — 21 — 19 — 16 — 11 — 15" placeholder="15 — 21 — 19 — 16 — 11 — 15" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Відображається великими цифрами на сторінці /fragment/echo-17</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="echo17WordInput">Ключове слово відповіді</label>
+                <input type="text" class="form-input" id="echo17WordInput" value="КРОЛИК" placeholder="КРОЛИК" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Слово, яке гравець вводить у поле на сайті</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="echo17RouteInput">Куди веде після правильної відповіді</label>
+                <input type="text" class="form-input" id="echo17RouteInput" value="/trace/horizon" placeholder="/trace/horizon" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Цільова сторінка переходу (за замовчуванням /trace/horizon)</small>
+              </div>
+
+              <button class="btn" id="saveEcho17ConfigBtn" style="width: 100%; margin-top: 1rem;">💾 Зберегти налаштування етапу 1</button>
+            </div>
+
+            <!-- Right: Guide Explanation -->
+            <div class="guide-aside">
+              <h4>💡 Що за що відповідає:</h4>
+              <div class="guide-block">
+                <strong>🎯 Що на екрані:</strong><br />
+                Гравець бачить ряд великих чисел та поле для введення розгаданого слова.
+              </div>
+              <div class="guide-block">
+                <strong>🏠 Що у квартирі:</strong><br />
+                Перший фізичний конверт, захований після проходження шифру Цезаря в статті.
+              </div>
+              <div class="guide-block">
+                <strong>✍️ Що сюди писати:</strong><br />
+                • <code>Послідовність</code>: номери літер алфавіту (<code>15 21 19 16 11 15</code> = <code>К-Р-О-Л-И-К</code>).<br />
+                • <code>Слово</code>: слово відповіді (наприклад <code>КРОЛИК</code> або <code>УДАЧА</code>). Всі літери автоматично перетворюються у великі.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UV Shape Puzzle Settings -->
+        <div class="card" id="card-trace27" style="margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 class="card-title" style="margin: 0; color: #fff;">2. UV Rabbit Symbols Sequence (/trace/27)</h2>
+            <span class="badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #c084fc;">/trace/27</span>
+          </div>
+
+          <div class="card-two-col">
+            <!-- Left: Inputs -->
+            <div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                Порядок фігур, які гравець повинен ввести на проміжній сторінці після знаходження трьох фізичних кроликів.
+              </p>
+
+              <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); padding: 1rem; border-radius: 8px; margin-bottom: 1.2rem;">
+                <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 0.3rem;">Активна комбінація фігур:</span>
+                <div id="liveSeqBadge" style="font-size: 1.8rem; letter-spacing: 0.25em; color: #fff; font-weight: 600;">□ △ ◇</div>
+                <div style="display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.6rem;">
+                  <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="setPreset(['□','△','◇'])">□ △ ◇</button>
+                  <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="setPreset(['△','◇','□'])">△ ◇ □</button>
+                  <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="setPreset(['◇','□','△'])">◇ □ △</button>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem;">
+                <div class="form-group">
+                  <label class="form-label" for="seqSlot1" style="font-size:0.8rem;">Слот 1</label>
+                  <select class="form-input" id="seqSlot1" onchange="updateLiveSeqPreview()">
+                    <option value="□">□ Квадрат</option>
+                    <option value="△">△ Трикутник</option>
+                    <option value="◇">◇ Ромб</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="seqSlot2" style="font-size:0.8rem;">Слот 2</label>
+                  <select class="form-input" id="seqSlot2" onchange="updateLiveSeqPreview()">
+                    <option value="□">□ Квадрат</option>
+                    <option value="△" selected>△ Трикутник</option>
+                    <option value="◇">◇ Ромб</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="seqSlot3" style="font-size:0.8rem;">Слот 3</label>
+                  <select class="form-input" id="seqSlot3" onchange="updateLiveSeqPreview()">
+                    <option value="□">□ Квадрат</option>
+                    <option value="△">△ Трикутник</option>
+                    <option value="◇" selected>◇ Ромб</option>
+                  </select>
+                </div>
+              </div>
+
+              <button class="btn" id="saveAnswersBtn" style="width: 100%; margin-top: 1rem;">💾 Зберегти комбінацію UV-фігур</button>
+            </div>
+
+            <!-- Right: Guide Explanation -->
+            <div class="guide-aside">
+              <h4>💡 Що за що відповідає:</h4>
+              <div class="guide-block">
+                <strong>🎯 Що на екрані:</strong><br />
+                Гравець бачить 3 слоти <code>[ ? ] [ ? ] [ ? ]</code> та 3 кнопки фігур (квадрат, трикутник, ромб).
+              </div>
+              <div class="guide-block">
+                <strong>🏠 Що у квартирі:</strong><br />
+                3 фізичні кролики, сховані у 3-х місцях (з фотографій етапу Three Places). На кожному намальовано ультрафіолетовий символ.
+              </div>
+              <div class="guide-block">
+                <strong>✍️ Що сюди вибирати:</strong><br />
+                Порядок фігур від першого до третього місця. Наприклад: якщо на книжковій полиці квадрат, на вікні трикутник, на дивані ромб — вибираємо <code>□ △ ◇</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio Puzzle Numeric Sequence & Word Settings -->
+        <div class="card" id="card-echo38" style="margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 class="card-title" style="margin: 0; color: #fff;">3. Audio Puzzle Sequence & Physical Quest Word (/path/84 & /echo/38)</h2>
+            <span class="badge" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #4ade80;">/path/84 & /echo/38</span>
+          </div>
+
+          <div class="card-two-col">
+            <!-- Left: Inputs -->
+            <div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                Налаштування числової послідовності для аудіозагадки та ключового слова для пошуку літер у квартирі.
+              </p>
+
+              <div class="form-group">
+                <label class="form-label" for="audioSeqInput">Числова послідовність аудіо (через пробіл)</label>
+                <input type="text" class="form-input" id="audioSeqInput" value="3 1 2" placeholder="3 1 2" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Послідовність цифр, яку гравець повинен почути в аудіо (наприклад 3 1 2)</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="audioWordInput">Ключове слово для повернення (/echo/38)</label>
+                <input type="text" class="form-input" id="audioWordInput" value="ТІНЬ" placeholder="ТІНЬ" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Слово, яке гравець збирає з літер у квартирі</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="nextRouteInput">Наступний нейтральний маршрут переходу</label>
+                <input type="text" class="form-input" id="nextRouteInput" value="/mirror/24" placeholder="/mirror/24" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Куди переходить після розгадки слова (за замовчуванням /mirror/24)</small>
+              </div>
+
+              <button class="btn" id="saveAudioConfigBtn" style="width: 100%; margin-top: 1rem;">💾 Зберегти налаштування аудіо та слова</button>
+            </div>
+
+            <!-- Right: Guide Explanation -->
+            <div class="guide-aside">
+              <h4>💡 Що за що відповідає:</h4>
+              <div class="guide-block">
+                <strong>🎯 Що на екрані:</strong><br />
+                • <code>/path/84</code>: аудіоплеєр та поле введення 3 цифр.<br />
+                • <code>/echo/38</code>: поле введення слова з літер.
+              </div>
+              <div class="guide-block">
+                <strong>🏠 Що у квартирі:</strong><br />
+                У 3-х місцях (полиця, вікно, диван) сховані окремі літери (наприклад <code>Т</code>, <code>І</code>, <code>НЬ</code>).
+              </div>
+              <div class="guide-block">
+                <strong>✍️ Що сюди писати:</strong><br />
+                • <code>Числова послідовність</code>: які цифри треба ввести після аудіо (наприклад <code>3 1 2</code>).<br />
+                • <code>Слово</code>: слово, яке вийде, якщо пройтися по місцях у порядку 3 ➔ 1 ➔ 2 (наприклад <code>ТІНЬ</code>).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mirror / Reflection Stage Settings -->
+        <div class="card" id="card-mirror24" style="margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 class="card-title" style="margin: 0; color: #fff;">4. Mirror / Reflection Puzzle (/mirror/24)</h2>
+            <span class="badge" style="background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid #fde047;">/mirror/24</span>
+          </div>
+
+          <div class="card-two-col">
+            <!-- Left: Inputs -->
+            <div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                Налаштування дзеркальної фрази, секретного коду фізичної схованки біля дзеркала та таймерів підказок.
+              </p>
+
+              <div class="form-group">
+                <label class="form-label" for="mirrorPhraseInput">Прихована дзеркальна фраза-підказка</label>
+                <input type="text" class="form-input" id="mirrorPhraseInput" value="ЗНАЙДИ ТЕ, ЩО ВІДОБРАЖАЄ СВІТЛО" oninput="updateMirrorPreview()" />
+              </div>
+
+              <!-- Mirror Flipped Live Preview -->
+              <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--border); padding: 0.8rem 1rem; border-radius: 6px; margin: 0.8rem 0 1.2rem;">
+                <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 0.2rem;">Як виглядає віддзеркалений текст на сторінці:</span>
+                <div id="mirrorLivePreview" style="font-size: 1rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.7); transform: scaleX(-1); display: inline-block;">ЗНАЙДИ ТЕ, ЩО ВІДОБРАЖАЄ СВІТЛО</div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                <div class="form-group">
+                  <label class="form-label" for="mirrorCodeInput">Код біля дзеркала</label>
+                  <input type="text" class="form-input" id="mirrorCodeInput" value="24" placeholder="24" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mirrorSuccessRouteInput">Маршрут після відповіді</label>
+                  <input type="text" class="form-input" id="mirrorSuccessRouteInput" value="/reflection/61" placeholder="/reflection/61" />
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 0.8rem;">
+                <div class="form-group">
+                  <label class="form-label" for="h1DelayInput" style="font-size:0.75rem;">Підказка 1 (сек)</label>
+                  <input type="number" class="form-input" id="h1DelayInput" value="20" min="5" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="h2DelayInput" style="font-size:0.75rem;">Підказка 2 (сек)</label>
+                  <input type="number" class="form-input" id="h2DelayInput" value="45" min="10" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="h3DelayInput" style="font-size:0.75rem;">Підказка 3 (сек)</label>
+                  <input type="number" class="form-input" id="h3DelayInput" value="75" min="15" />
+                </div>
+              </div>
+
+              <button class="btn" id="saveMirrorConfigBtn" style="width: 100%; margin-top: 1rem;">💾 Зберегти налаштування дзеркала</button>
+            </div>
+
+            <!-- Right: Guide Explanation -->
+            <div class="guide-aside">
+              <h4>💡 Що за що відповідає:</h4>
+              <div class="guide-block">
+                <strong>🎯 Що на екрані:</strong><br />
+                Текст, відображений дзеркально (горизонтально перевернутий). Гравець підносить телефон до справжнього дзеркала, щоб прочитати його.
+              </div>
+              <div class="guide-block">
+                <strong>🏠 Що у квартирі:</strong><br />
+                Справжнє дзеркало в кімнаті. Біля нього або на ньому наклеєно стікер чи папірець із числом (наприклад <code>24</code>).
+              </div>
+              <div class="guide-block">
+                <strong>✍️ Що сюди писати:</strong><br />
+                • <code>Фраза</code>: текст, який буде віддзеркалено на екрані.<br />
+                • <code>Код</code>: число на папірці біля дзеркала.<br />
+                • <code>Підказки (сек)</code>: час, через який на екрані з'являються підказки, якщо гравець довго думає.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Time Puzzle Settings (/reflection/61) -->
+        <div class="card" id="card-reflection61" style="margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 class="card-title" style="margin: 0; color: #fff;">5. Time & Coordinates Puzzle (/reflection/61)</h2>
+            <span class="badge" style="background: rgba(244, 114, 182, 0.2); color: #f472b6; border: 1px solid #f472b6;">/reflection/61</span>
+          </div>
+
+          <div class="card-two-col">
+            <!-- Left: Inputs -->
+            <div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                Налаштування цифрового годинника, матриці символів та очікуваного слова/локації.
+              </p>
+
+              <div class="form-group">
+                <label class="form-label" for="timeWordInput">Очікуване слово (локація у квартирі)</label>
+                <input type="text" class="form-input" id="timeWordInput" value="КУХНЯ" placeholder="КУХНЯ" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Слово, зашифроване координатами матриці (наприклад КУХНЯ)</small>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 0.8rem;">
+                <div class="form-group">
+                  <label class="form-label" for="timeH1Delay" style="font-size:0.75rem;">Підказка 1 (сек)</label>
+                  <input type="number" class="form-input" id="timeH1Delay" value="25" min="5" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="timeH2Delay" style="font-size:0.75rem;">Підказка 2 (сек)</label>
+                  <input type="number" class="form-input" id="timeH2Delay" value="50" min="10" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="timeH3Delay" style="font-size:0.75rem;">Підказка 3 (сек)</label>
+                  <input type="number" class="form-input" id="timeH3Delay" value="80" min="15" />
+                </div>
+              </div>
+
+              <button class="btn" id="saveTimeConfigBtn" style="width: 100%; margin-top: 1rem;">💾 Зберегти налаштування часу</button>
+            </div>
+
+            <!-- Right: Guide Explanation -->
+            <div class="guide-aside">
+              <h4>💡 Що за що відповідає:</h4>
+              <div class="guide-block">
+                <strong>🎯 Що на екрані:</strong><br />
+                Живий цифровий годинник і координати формату <code>04:01 04:02 04:03 04:04 04:05</code>, які вказують на рядок 4 матриці літер.
+              </div>
+              <div class="guide-block">
+                <strong>🏠 Що у квартирі:</strong><br />
+                На кухні (біля настінного або мікрохвильового годинника) наклеєно перший фізичний QR-код.
+              </div>
+              <div class="guide-block">
+                <strong>✍️ Що сюди писати:</strong><br />
+                • <code>Очікуване слово</code>: слово <code>КУХНЯ</code> (або інше місце). Коли гравець вводить слово, сайт повідомляє йти на кухню та шукати QR-код.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Social Puzzle Settings (/echo/83) -->
+        <div class="card" id="card-echo83" style="margin-bottom: 2rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h2 class="card-title" style="margin: 0; color: #fff;">6. Social Puzzle — Real Person Interaction (/echo/83)</h2>
+            <span class="badge" style="background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid #818cf8;">/echo/83</span>
+          </div>
+
+          <div class="card-two-col">
+            <!-- Left: Inputs -->
+            <div>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                Налаштування запитання для реальної людини та списку прийнятних відповідей.
+              </p>
+
+              <div class="form-group">
+                <label class="form-label" for="socialQuestionInput">Питання на сторінці</label>
+                <input type="text" class="form-input" id="socialQuestionInput" value="Ти пам'ятаєш, де ми це бачили?" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Фраза, яку гравець повинен запитати в живої людини</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="socialAnswersInput">Варіанти відповідей (через кому)</label>
+                <textarea class="form-input" id="socialAnswersInput" rows="3" style="resize:vertical;">ТАМ, ДЕ ПОЧАЛОСЯ, ТАМ ДЕ ПОЧАЛОСЯ, ТАМ ДЕ ВСЕ ПОЧАЛОСЯ, ПОЧАТОК</textarea>
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Слова, які людина називає у відповідь, і гравець вводить їх на сайті</small>
+              </div>
+
+              <button class="btn" id="saveSocialConfigBtn" style="width: 100%; margin-top: 1rem;">💾 Зберегти налаштування людини</button>
+            </div>
+
+            <!-- Right: Guide Explanation -->
+            <div class="guide-aside">
+              <h4>💡 Що за що відповідає:</h4>
+              <div class="guide-block">
+                <strong>🎯 Що на екрані:</strong><br />
+                Текст: <em>«Тепер потрібна людина. Не сайт. Не кролик. Людина. Знайди того, хто вже знає відповідь.»</em>
+              </div>
+              <div class="guide-block">
+                <strong>🏠 Що у квартирі:</strong><br />
+                Андріана підходить до вас або іншої людини, запитує фразу. Ви відповідаєте їй <em>«Там, де все почалося»</em> і віддаєте другий QR-код!
+              </div>
+              <div class="guide-block">
+                <strong>✍️ Що сюди писати:</strong><br />
+                Усі можливі варіанти написання фрази через кому, щоб сайт зарахував відповідь без помилок пунктуації.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 6. DYNAMIC QR CODES SYSTEM -->
+      <section class="view-section" id="view-qr">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Dynamic QR Codes System</h1>
+            <p class="section-desc">Generate, regenerate, deactivate and print cryptographic QR codes with central white rabbit silhouette.</p>
+          </div>
+          <button class="btn" id="createQrModalBtn">+ Create New QR</button>
+        </div>
+
+        <!-- Create QR Card Form -->
+        <div class="card" id="newQrCard" style="display:none; margin-bottom: 2rem; border: 1px solid rgba(78, 117, 255, 0.4);">
+          <h2 class="card-title">Створити новий динамічний QR-код</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="newQrDesc">Опис / Назва схованки</label>
+              <input type="text" class="form-input" id="newQrDesc" placeholder="Наприклад: QR на кухні" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newQrDest">Куди веде (Destination URL)</label>
+              <input type="text" class="form-input" id="newQrDest" value="/echo/83" placeholder="/echo/83" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newQrPuzzle">Пов'язаний етап квесту</label>
+              <select class="form-input" id="newQrPuzzle">
+                <option value="Time Puzzle">Level 05: Time Puzzle (Кухня)</option>
+                <option value="Social Puzzle">Level 06: Social Puzzle (Людина)</option>
+                <option value="Custom">Custom Target</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.8rem; margin-top:1.2rem;">
+            <button class="btn" id="saveNewQrBtn">Створити та згенерувати</button>
+            <button class="btn btn-secondary" id="cancelNewQrBtn">Скасувати</button>
+          </div>
+        </div>
+
+        <!-- QR Explanation Card -->
+        <div class="card" style="border-left: 4px solid var(--accent); margin-bottom: 1.5rem;">
+          <div class="card-two-col">
+            <div>
+              <h2 class="card-title" style="margin:0 0 0.5rem 0; color:#fff;">📱 Як працюють QR-коди з кроликом:</h2>
+              <p style="color:var(--text-muted); font-size:0.88rem; line-height:1.6; margin:0;">
+                Всі QR-коди мають у центрі фірмовий силует білого кролика та високий рівень корекції помилок (Level H). 
+                Їх можна завантажити у високій якості або роздрукувати на принтері прямо зараз.
+              </p>
+            </div>
+            <div class="guide-aside" style="padding:0.8rem 1rem;">
+              <div class="guide-block" style="padding-bottom:0.4rem; margin-bottom:0.4rem;">
+                <strong>🍳 QR #1 (Кухня):</strong> наклеїти біля годинника (веде на <code>/echo/83</code>).
+              </div>
+              <div class="guide-block" style="padding-bottom:0; margin-bottom:0;">
+                <strong>👤 QR #2 (Людина):</strong> тримати у кишені / показати з телефону (веде на <code>/trace/29</code>).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Codes Table -->
+        <div class="card">
+          <table class="media-table">
+            <thead>
+              <tr>
+                <th style="width: 80px;">QR Preview</th>
+                <th>Опис та етап</th>
+                <th>Токен посилання</th>
+                <th>Destination</th>
+                <th>Статус</th>
+                <th>Дії</th>
+              </tr>
+            </thead>
+            <tbody id="qrTableBody">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. FINALE -->
+      <section class="view-section" id="view-finale">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Finale Configuration</h1>
+            <p class="section-desc">Upload final video / photo greeting for Andriano.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-two-col">
+            <!-- Left: Inputs -->
+            <div>
+              <h2 class="card-title">Тексти та налаштування святкового фіналу</h2>
+              
+              <div class="form-group">
+                <label class="form-label" for="finalGreetingInput">Головний святковий заголовок</label>
+                <input type="text" class="form-input" id="finalGreetingInput" value="З ДНЕМ НАРОДЖЕННЯ, АНДРІАНО! 🎉" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Великий заголовок після переходу від темряви до свята</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="finalHeartInput">Привітальне повідомлення</label>
+                <input type="text" class="form-input" id="finalHeartInput" value="З днем народження ❤️" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Теплий напис після завершення відео</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="finalBtnTextInput">Текст на кнопці відкриття відео</label>
+                <input type="text" class="form-input" id="finalBtnTextInput" value="ВІДКРИТИ" />
+                <small style="color: var(--text-muted); font-size: 0.75rem;">Текст кнопки з лапкою білого кролика</small>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:0.8rem; margin-top:1.5rem;">
+                <button class="btn" id="saveFinalTextsBtn" style="flex:1; min-width:200px;">💾 Зберегти тексти фіналу</button>
+                <a href="/motion/61" target="_blank" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:0.5rem; text-decoration:none;">
+                  <span>🎉</span> Відкрити Preview фіналу
+                </a>
+              </div>
+            </div>
+
+            <!-- Right: Guide Explanation -->
+            <div class="guide-aside">
+              <h4>💡 Як працює Гранд-Фінал:</h4>
+              <div class="guide-block">
+                <strong>✨ Повна зміна атмосфери:</strong><br />
+                Гравець потрапляє на темну сторінку, кролик пробігає екран — і раптово спалахує теплий святковий градієнт з літаючим конфеті!
+              </div>
+              <div class="guide-block">
+                <strong>🎬 Відеопривітання:</strong><br />
+                Кнопка <code>[ 🐇 ВІДКРИТИ ]</code> запускає кролика, який відкриває блок з вашим завантаженим відео.
+              </div>
+              <div class="guide-block">
+                <strong>📱 Тестування:</strong><br />
+                Натисніть кнопку <code>Preview фіналу</code>, щоб перевірити вигляд прямо зараз у новому вікні.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Фінальне святкове відео</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Завантажте готовий файл привітання (MP4 або WEBM) для відтворення після розкриття.</p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <!-- Finale Video Upload Box -->
+            <div class="photo-slot-card">
+              <div class="photo-preview-box" id="finalVideoBox">
+                <span style="color: var(--text-muted); font-size: 0.85rem;">No video uploaded</span>
+              </div>
+              <div class="photo-info">
+                <div class="photo-slot-num">Final Video (MP4 / WEBM)</div>
+                <input type="file" id="finaleVideoInput" accept="video/mp4,video/webm" style="display:none;" />
+                <button class="btn btn-secondary" onclick="document.getElementById('finaleVideoInput').click()">Upload Video</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-overlay" id="previewModal">
+    <div class="modal-content" id="modalMediaContainer"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">Settings updated successfully</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         INDEXED DB MEDIA STORAGE MANAGER
+         ============================================================ */
+      const DB_NAME = 'ARG_Admin_Storage';
+      const DB_VERSION = 1;
+      let db = null;
+
+      function initDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains('media')) {
+              d.createObjectStore('media', { keyPath: 'id' });
+            }
+            if (!d.objectStoreNames.contains('config')) {
+              d.createObjectStore('config', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => {
+            db = e.target.result;
+            resolve(db);
+          };
+          req.onerror = (e) => reject(e);
+        });
+      }
+
+      function dbPut(storeName, item) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(item);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbGet(storeName, key) {
+        return new Promise((resolve) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result : null);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      function dbGetAll(storeName) {
+        return new Promise((resolve) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      function dbDelete(storeName, key) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      /* ============================================================
+         AUTH & ACCESS CONTROL
+         ============================================================ */
+      const ACCESS_PIN = '2026';
+      const authOverlay = document.getElementById('authOverlay');
+      const authForm = document.getElementById('authForm');
+      const pinInput = document.getElementById('pinInput');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      function checkAuth() {
+        const token = sessionStorage.getItem('arg_admin_auth');
+        if (token === 'valid_session') {
+          authOverlay.style.display = 'none';
+        } else {
+          authOverlay.style.display = 'flex';
+        }
+      }
+
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = (pinInput.value || '').trim();
+        if (entered === ACCESS_PIN || entered === 'andriano2026') {
+          sessionStorage.setItem('arg_admin_auth', 'valid_session');
+          authOverlay.style.display = 'none';
+          showToast('Authenticated successfully');
+          loadAllData();
+        } else {
+          alert('Incorrect security key.');
+        }
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('arg_admin_auth');
+        location.reload();
+      });
+
+      /* ============================================================
+         NAVIGATION TABS
+         ============================================================ */
+      const navItems = document.querySelectorAll('.nav-item');
+      const viewSections = document.querySelectorAll('.view-section');
+
+      navItems.forEach(item => {
+        item.addEventListener('click', () => {
+          navItems.forEach(n => n.classList.remove('active'));
+          viewSections.forEach(v => v.classList.remove('active'));
+          item.classList.add('active');
+          const targetId = item.dataset.view;
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) targetEl.classList.add('active');
+          if (targetId === 'view-qr') {
+            renderQrTable();
+          }
+          if (targetId === 'view-answers') {
+            loadAnswersConfig();
+          }
+        });
+      });
+
+      /* ============================================================
+         THREE PLACES CARDS (1, 2, 3)
+         ============================================================ */
+      const threePlacesGrid = document.getElementById('threePlacesGrid');
+
+      const DEFAULT_PLACE_SVGS = [
+        'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="100%" height="100%" fill="%2313151b"/><path d="M40 220 L160 120 L280 220" stroke="%23374151" stroke-width="2" fill="none"/><circle cx="160" cy="90" r="18" fill="%23252a36"/><text x="50%" y="85%" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-family="sans-serif" font-size="14">Місце 1 (Книжкова полиця / Кут)</text></svg>',
+        'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="100%" height="100%" fill="%2313151b"/><rect x="80" y="70" width="240" height="150" rx="4" stroke="%23374151" stroke-width="2" fill="none"/><line x1="80" y1="180" x2="320" y2="180" stroke="%23252a36" stroke-width="2"/><text x="50%" y="85%" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-family="sans-serif" font-size="14">Місце 2 (Підвіконня / Лампа)</text></svg>',
+        'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="100%" height="100%" fill="%2313151b"/><path d="M100 220 C100 120 300 120 300 220" stroke="%23374151" stroke-width="2" fill="none"/><text x="50%" y="85%" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-family="sans-serif" font-size="14">Місце 3 (Диван / Схованка)</text></svg>'
+      ];
+
+      async function renderThreePlaces() {
+        threePlacesGrid.innerHTML = '';
+        for (let i = 1; i <= 3; i++) {
+          const key = 'place_photo_' + i;
+          const data = await dbGet('media', key);
+          const src = data ? data.dataUrl : DEFAULT_PLACE_SVGS[i - 1];
+          const isUploaded = !!data;
+
+          const card = document.createElement('div');
+          card.className = 'photo-slot-card';
+          card.innerHTML = `
+            <div class="photo-preview-box">
+              <img src="${src}" alt="Place ${i}" />
+            </div>
+            <div class="photo-info">
+              <div class="photo-slot-num">Photo ${i} (${isUploaded ? data.name : 'Sample Placeholder'})</div>
+              <div class="photo-meta">${isUploaded ? (data.size + ' • ' + data.date) : 'Default SVG'}</div>
+              <div class="photo-actions">
+                <input type="file" id="file_place_${i}" accept="image/jpeg,image/png,image/webp" style="display:none;" />
+                <button class="btn btn-secondary" onclick="document.getElementById('file_place_${i}').click()">
+                  ${isUploaded ? 'Replace Photo' : 'Upload Real Photo'}
+                </button>
+                ${isUploaded ? `<button class="btn btn-danger" onclick="deletePlacePhoto(${i})">Delete</button>` : ''}
+              </div>
+            </div>
+          `;
+
+          const fileInput = card.querySelector('#file_place_' + i);
+          fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+              await savePlacePhoto(i, file);
+            }
+          });
+
+          threePlacesGrid.appendChild(card);
+        }
+      }
+
+      async function savePlacePhoto(index, file) {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const item = {
+            id: 'place_photo_' + index,
+            name: file.name,
+            type: file.type,
+            size: formatBytes(file.size),
+            date: new Date().toLocaleDateString(),
+            dataUrl: reader.result,
+            isPlacePhoto: true,
+            placeIndex: index
+          };
+          await dbPut('media', item);
+          showToast(`Photo ${index} saved!`);
+          renderThreePlaces();
+          renderMediaTable();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      window.deletePlacePhoto = async function(index) {
+        if (confirm(`Delete Photo ${index}?`)) {
+          await dbDelete('media', 'place_photo_' + index);
+          showToast(`Photo ${index} removed.`);
+          renderThreePlaces();
+          renderMediaTable();
+        }
+      };
+
+      /* ============================================================
+         AUDIO STAGE MANAGER
+         ============================================================ */
+      const audioDropArea = document.getElementById('audioDropArea');
+      const audioFileInput = document.getElementById('audioFileInput');
+      const audioTableBody = document.getElementById('audioTableBody');
+
+      audioDropArea.addEventListener('click', () => audioFileInput.click());
+
+      audioFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          await processAudioUpload(file);
+          renderAudioTable();
+          renderMediaTable();
+        }
+      });
+
+      async function processAudioUpload(file) {
+        const allowed = ['audio/mp3', 'audio/wav', 'audio/ogg', 'audio/webm', 'audio/mpeg'];
+        if (!allowed.some(t => file.type.includes(t.replace('audio/', '')) || file.type === t)) {
+          alert('Unsupported audio format: ' + file.type);
+          return;
+        }
+
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const id = 'audio_' + Date.now();
+            const item = {
+              id: id,
+              name: file.name,
+              type: file.type || 'audio/mpeg',
+              size: formatBytes(file.size),
+              date: new Date().toLocaleDateString(),
+              dataUrl: reader.result,
+              isAudio: true
+            };
+            await dbPut('media', item);
+
+            // Automatically set as active if first audio
+            const currentActive = await dbGet('media', 'active_audio');
+            if (!currentActive) {
+              await setActiveAudio(id);
+            }
+
+            showToast('Audio uploaded: ' + file.name);
+            resolve();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      window.setActiveAudio = async function(id) {
+        const item = await dbGet('media', id);
+        if (!item) return;
+
+        await dbPut('media', {
+          id: 'active_audio',
+          sourceId: id,
+          name: item.name,
+          dataUrl: item.dataUrl
+        });
+
+        localStorage.setItem('arg_cfg_active_audio_name', item.name);
+        showToast(`"${item.name}" встановлено як активне аудіо гри!`);
+        renderAudioTable();
+      };
+
+      async function renderAudioTable() {
+        const allMedia = await dbGetAll('media');
+        const audioItems = allMedia.filter(m => (m.isAudio || (m.type && m.type.startsWith('audio/'))) && m.id !== 'active_audio');
+        const activeItem = await dbGet('media', 'active_audio');
+
+        audioTableBody.innerHTML = '';
+
+        if (audioItems.length === 0) {
+          audioTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">Немає завантажених аудіофайлів. Перетягніть аудіо в поле вгорі.</td></tr>';
+          return;
+        }
+
+        audioItems.forEach(a => {
+          const isActive = activeItem && (activeItem.sourceId === a.id || activeItem.dataUrl === a.dataUrl);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <audio src="${a.dataUrl}" controls style="height:32px; width:180px;"></audio>
+            </td>
+            <td><strong>${a.name}</strong></td>
+            <td><span class="badge badge-audio">${a.type}</span></td>
+            <td>${a.size}</td>
+            <td>
+              ${isActive ? '<span class="badge badge-active">АКТИВНЕ У ГРІ</span>' : '<span style="color:var(--text-muted); font-size:0.75rem;">Неактивне</span>'}
+            </td>
+            <td>
+              ${!isActive ? `<button class="btn btn-success" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="setActiveAudio('${a.id}')">Зробити активним</button>` : ''}
+              <button class="btn btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; margin-left:0.3rem;" onclick="deleteAudio('${a.id}')">Видалити</button>
+            </td>
+          `;
+          audioTableBody.appendChild(tr);
+        });
+      }
+
+      window.deleteAudio = async function(id) {
+        if (confirm('Delete this audio file?')) {
+          await dbDelete('media', id);
+          const activeItem = await dbGet('media', 'active_audio');
+          if (activeItem && activeItem.sourceId === id) {
+            await dbDelete('media', 'active_audio');
+          }
+          showToast('Audio deleted.');
+          renderAudioTable();
+          renderMediaTable();
+        }
+      };
+
+      /* ============================================================
+         MEDIA LIBRARY TABLE & DROP AREA
+         ============================================================ */
+      const mediaTableBody = document.getElementById('mediaTableBody');
+      const mediaDropArea = document.getElementById('mediaDropArea');
+      const mediaFileInput = document.getElementById('mediaFileInput');
+
+      mediaDropArea.addEventListener('click', () => mediaFileInput.click());
+
+      mediaFileInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files);
+        for (const file of files) {
+          if (file.type.startsWith('audio/')) {
+            await processAudioUpload(file);
+          } else {
+            await processGenericUpload(file);
+          }
+        }
+        renderMediaTable();
+        renderThreePlaces();
+        renderAudioTable();
+      });
+
+      async function processGenericUpload(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const id = 'media_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            const item = {
+              id: id,
+              name: file.name,
+              type: file.type,
+              size: formatBytes(file.size),
+              date: new Date().toLocaleDateString(),
+              dataUrl: reader.result
+            };
+            await dbPut('media', item);
+            showToast('Uploaded: ' + file.name);
+            resolve();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function renderMediaTable() {
+        const allMedia = await dbGetAll('media');
+        mediaTableBody.innerHTML = '';
+
+        if (allMedia.length === 0) {
+          mediaTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">No media files uploaded yet.</td></tr>';
+          return;
+        }
+
+        allMedia.forEach(m => {
+          const isVideo = m.type && m.type.startsWith('video/');
+          const isAudio = m.type && m.type.startsWith('audio/');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              ${isVideo ? `<video class="media-thumb" src="${m.dataUrl}"></video>` : ''}
+              ${isAudio ? `<span style="font-size:1.5rem;">🎵</span>` : ''}
+              ${!isVideo && !isAudio ? `<img class="media-thumb" src="${m.dataUrl}" alt="" />` : ''}
+            </td>
+            <td><strong>${m.name}</strong></td>
+            <td><span class="badge ${isVideo ? 'badge-video' : isAudio ? 'badge-audio' : 'badge-image'}">${m.type}</span></td>
+            <td>${m.size}</td>
+            <td>${m.date}</td>
+            <td>
+              <button class="btn btn-secondary" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="previewMedia('${m.id}')">View</button>
+              <button class="btn btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem; margin-left:0.3rem;" onclick="deleteMedia('${m.id}')">Delete</button>
+            </td>
+          `;
+          mediaTableBody.appendChild(tr);
+        });
+      }
+
+      window.deleteMedia = async function(id) {
+        if (confirm('Delete this file?')) {
+          await dbDelete('media', id);
+          showToast('File deleted.');
+          renderMediaTable();
+          renderThreePlaces();
+          renderAudioTable();
+        }
+      };
+
+      window.previewMedia = async function(id) {
+        const item = await dbGet('media', id);
+        if (!item) return;
+        const modal = document.getElementById('previewModal');
+        const container = document.getElementById('modalMediaContainer');
+        const isVideo = item.type && item.type.startsWith('video/');
+        const isAudio = item.type && item.type.startsWith('audio/');
+        if (isVideo) {
+          container.innerHTML = `<video src="${item.dataUrl}" controls autoplay></video>`;
+        } else if (isAudio) {
+          container.innerHTML = `<audio src="${item.dataUrl}" controls autoplay style="width:300px;"></audio>`;
+        } else {
+          container.innerHTML = `<img src="${item.dataUrl}" alt="" />`;
+        }
+        modal.classList.add('active');
+      };
+
+      document.getElementById('previewModal').addEventListener('click', (e) => {
+        if (e.target.id === 'previewModal') {
+          document.getElementById('previewModal').classList.remove('active');
+          document.getElementById('modalMediaContainer').innerHTML = '';
+        }
+      });
+
+      /* ============================================================
+         ANSWERS CONFIG (UV SEQUENCE & AUDIO PUZZLE)
+         ============================================================ */
+      const seqSlot1 = document.getElementById('seqSlot1');
+      const seqSlot2 = document.getElementById('seqSlot2');
+      const seqSlot3 = document.getElementById('seqSlot3');
+      const saveAnswersBtn = document.getElementById('saveAnswersBtn');
+      const liveSeqBadge = document.getElementById('liveSeqBadge');
+
+      const audioSeqInput = document.getElementById('audioSeqInput');
+      const audioWordInput = document.getElementById('audioWordInput');
+      const nextRouteInput = document.getElementById('nextRouteInput');
+      const saveAudioConfigBtn = document.getElementById('saveAudioConfigBtn');
+
+      window.updateLiveSeqPreview = function() {
+        if (liveSeqBadge) {
+          liveSeqBadge.textContent = `${seqSlot1.value} ${seqSlot2.value} ${seqSlot3.value}`;
+        }
+      };
+
+      window.setPreset = function(preset) {
+        if (!preset || preset.length !== 3) return;
+        seqSlot1.value = preset[0];
+        seqSlot2.value = preset[1];
+        seqSlot3.value = preset[2];
+        updateLiveSeqPreview();
+      };
+
+      async function loadAnswersConfig() {
+        const config = await dbGet('config', 'uv_sequence');
+        if (config && config.value) {
+          seqSlot1.value = config.value[0] || '□';
+          seqSlot2.value = config.value[1] || '△';
+          seqSlot3.value = config.value[2] || '◇';
+        }
+        updateLiveSeqPreview();
+
+        const audioSeqCfg = await dbGet('config', 'audio_sequence');
+        if (audioSeqCfg && audioSeqCfg.value) {
+          audioSeqInput.value = audioSeqCfg.value.join(' ');
+        }
+
+        const audioWordCfg = await dbGet('config', 'audio_word');
+        if (audioWordCfg && audioWordCfg.value) {
+          audioWordInput.value = audioWordCfg.value;
+        }
+
+        const nextRouteCfg = await dbGet('config', 'next_route');
+        if (nextRouteCfg && nextRouteCfg.value) {
+          nextRouteInput.value = nextRouteCfg.value;
+        }
+
+        // Level 01 Return Settings (/fragment/echo-17)
+        const echo17Seq = localStorage.getItem('arg_cfg_echo17_seq') || '15 — 21 — 19 — 16 — 11 — 15';
+        const echo17Word = localStorage.getItem('arg_cfg_echo17_word') || 'КРОЛИК';
+        const echo17Route = localStorage.getItem('arg_cfg_echo17_next_route') || '/trace/horizon';
+        document.getElementById('echo17SeqInput').value = echo17Seq;
+        document.getElementById('echo17WordInput').value = echo17Word;
+        document.getElementById('echo17RouteInput').value = echo17Route;
+
+        // Mirror Stage Settings
+        const mirrorPhrase = localStorage.getItem('arg_cfg_mirror_phrase') || 'ЗНАЙДИ ТЕ, ЩО ВІДОБРАЖАЄ СВІТЛО';
+        const mirrorCode = localStorage.getItem('arg_cfg_mirror_code') || '24';
+        const mirrorRoute = localStorage.getItem('arg_cfg_mirror_next_route') || '/reflection/61';
+        const h1 = localStorage.getItem('arg_cfg_mirror_h1_delay') || '20';
+        const h2 = localStorage.getItem('arg_cfg_mirror_h2_delay') || '45';
+        const h3 = localStorage.getItem('arg_cfg_mirror_h3_delay') || '75';
+
+        document.getElementById('mirrorPhraseInput').value = mirrorPhrase;
+        document.getElementById('mirrorCodeInput').value = mirrorCode;
+        document.getElementById('mirrorSuccessRouteInput').value = mirrorRoute;
+        document.getElementById('h1DelayInput').value = h1;
+        document.getElementById('h2DelayInput').value = h2;
+        document.getElementById('h3DelayInput').value = h3;
+        window.updateMirrorPreview();
+
+        // Time Puzzle Settings
+        const timeWord = localStorage.getItem('arg_cfg_time_word') || 'КУХНЯ';
+        const tH1 = localStorage.getItem('arg_cfg_time_h1') || '25';
+        const tH2 = localStorage.getItem('arg_cfg_time_h2') || '50';
+        const tH3 = localStorage.getItem('arg_cfg_time_h3') || '80';
+        document.getElementById('timeWordInput').value = timeWord;
+        document.getElementById('timeH1Delay').value = tH1;
+        document.getElementById('timeH2Delay').value = tH2;
+        document.getElementById('timeH3Delay').value = tH3;
+
+        // Social Puzzle Settings
+        const socialQ = localStorage.getItem('arg_cfg_social_question') || "Ти пам'ятаєш, де ми це бачили?";
+        const socialAns = localStorage.getItem('arg_cfg_social_answers') || '["ТАМ, ДЕ ПОЧАЛОСЯ", "ТАМ ДЕ ПОЧАЛОСЯ", "ТАМ ДЕ ВСЕ ПОЧАЛОСЯ", "ПОЧАТОК"]';
+        document.getElementById('socialQuestionInput').value = socialQ;
+        try {
+          const parsedAns = JSON.parse(socialAns);
+          document.getElementById('socialAnswersInput').value = Array.isArray(parsedAns) ? parsedAns.join(', ') : socialAns;
+        } catch(e) {
+          document.getElementById('socialAnswersInput').value = socialAns;
+        }
+      }
+
+      window.updateMirrorPreview = function() {
+        const text = document.getElementById('mirrorPhraseInput').value;
+        const prev = document.getElementById('mirrorLivePreview');
+        if (prev) prev.textContent = text || '...';
+      };
+
+      document.getElementById('saveEcho17ConfigBtn').addEventListener('click', async () => {
+        const seq = document.getElementById('echo17SeqInput').value.trim();
+        const word = document.getElementById('echo17WordInput').value.trim().toUpperCase();
+        const route = document.getElementById('echo17RouteInput').value.trim();
+
+        localStorage.setItem('arg_cfg_echo17_seq', seq);
+        localStorage.setItem('arg_cfg_echo17_word', word);
+        localStorage.setItem('arg_cfg_echo17_next_route', route);
+
+        await dbPut('config', {
+          key: 'echo17_config',
+          value: { seq, word, route }
+        });
+
+        showToast('Налаштування етапу /fragment/echo-17 збережено!');
+      });
+
+      saveAnswersBtn.addEventListener('click', async () => {
+        const seq = [seqSlot1.value, seqSlot2.value, seqSlot3.value];
+        await dbPut('config', { key: 'uv_sequence', value: seq });
+        localStorage.setItem('arg_cfg_uv_seq', JSON.stringify(seq));
+        updateLiveSeqPreview();
+        showToast('Secret UV sequence saved: ' + seq.join(' '));
+      });
+
+      saveAudioConfigBtn.addEventListener('click', async () => {
+        const rawSeq = audioSeqInput.value.trim().split(/\s+/);
+        const word = audioWordInput.value.trim().toUpperCase();
+        const nextRoute = nextRouteInput.value.trim();
+
+        await dbPut('config', { key: 'audio_sequence', value: rawSeq });
+        await dbPut('config', { key: 'audio_word', value: word });
+        await dbPut('config', { key: 'next_route', value: nextRoute });
+
+        localStorage.setItem('arg_cfg_audio_seq', JSON.stringify(rawSeq));
+        localStorage.setItem('arg_cfg_audio_word', word);
+        localStorage.setItem('arg_cfg_next_route', nextRoute);
+
+        showToast('Audio puzzle settings saved!');
+      });
+
+      document.getElementById('saveMirrorConfigBtn').addEventListener('click', async () => {
+        const phrase = document.getElementById('mirrorPhraseInput').value.trim();
+        const code = document.getElementById('mirrorCodeInput').value.trim().toUpperCase();
+        const route = document.getElementById('mirrorSuccessRouteInput').value.trim();
+        const h1 = document.getElementById('h1DelayInput').value;
+        const h2 = document.getElementById('h2DelayInput').value;
+        const h3 = document.getElementById('h3DelayInput').value;
+
+        localStorage.setItem('arg_cfg_mirror_phrase', phrase);
+        localStorage.setItem('arg_cfg_mirror_code', code);
+        localStorage.setItem('arg_cfg_mirror_next_route', route);
+        localStorage.setItem('arg_cfg_mirror_h1_delay', h1);
+        localStorage.setItem('arg_cfg_mirror_h2_delay', h2);
+        localStorage.setItem('arg_cfg_mirror_h3_delay', h3);
+
+        await dbPut('config', {
+          key: 'mirror_stage_config',
+          value: { phrase, code, route, h1, h2, h3 }
+        });
+
+        window.updateMirrorPreview();
+        showToast('Налаштування дзеркального етапу збережено!');
+      });
+
+      document.getElementById('saveTimeConfigBtn').addEventListener('click', async () => {
+        const word = document.getElementById('timeWordInput').value.trim().toUpperCase();
+        const h1 = document.getElementById('timeH1Delay').value;
+        const h2 = document.getElementById('timeH2Delay').value;
+        const h3 = document.getElementById('timeH3Delay').value;
+
+        localStorage.setItem('arg_cfg_time_word', word);
+        localStorage.setItem('arg_cfg_time_h1', h1);
+        localStorage.setItem('arg_cfg_time_h2', h2);
+        localStorage.setItem('arg_cfg_time_h3', h3);
+
+        await dbPut('config', {
+          key: 'time_puzzle_config',
+          value: { word, h1, h2, h3 }
+        });
+
+        showToast('Налаштування етапу «Час» збережено!');
+      });
+
+      document.getElementById('saveSocialConfigBtn').addEventListener('click', async () => {
+        const question = document.getElementById('socialQuestionInput').value.trim();
+        const rawAnswers = document.getElementById('socialAnswersInput').value.split(/[,;\n]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+
+        localStorage.setItem('arg_cfg_social_question', question);
+        localStorage.setItem('arg_cfg_social_answers', JSON.stringify(rawAnswers));
+
+        await dbPut('config', {
+          key: 'social_puzzle_config',
+          value: { question, answers: rawAnswers }
+        });
+
+        showToast('Налаштування етапу «Людина» збережено!');
+      });
+
+      /* ============================================================
+         DYNAMIC QR CODES ENGINE
+         ============================================================ */
+      const qrTableBody = document.getElementById('qrTableBody');
+      const createQrModalBtn = document.getElementById('createQrModalBtn');
+      const newQrCard = document.getElementById('newQrCard');
+      const saveNewQrBtn = document.getElementById('saveNewQrBtn');
+      const cancelNewQrBtn = document.getElementById('cancelNewQrBtn');
+
+      createQrModalBtn.addEventListener('click', () => {
+        newQrCard.style.display = 'block';
+      });
+      cancelNewQrBtn.addEventListener('click', () => {
+        newQrCard.style.display = 'none';
+      });
+
+      function getSavedQrs() {
+        try {
+          const raw = localStorage.getItem('arg_dynamic_qrs');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch(e) {}
+
+        return [
+          {
+            id: 'qr_start_article',
+            token: '1a2b3c4d5e6f708192a3b4c5d6e7f8a9',
+            destination: '/article',
+            status: 'ACTIVE',
+            description: 'Старт квесту — Стаття про кроликів (/article)',
+            usedByPuzzle: 'Start / Article',
+            generationVersion: 1,
+            history: [],
+            createdAt: new Date().toLocaleDateString()
+          },
+          {
+            id: 'qr_level_05_phys',
+            token: '7f9c4b2a8e1d3f509c7a2b4e6d8f01a3',
+            destination: '/echo/83',
+            status: 'ACTIVE',
+            description: 'Level 05 Physical QR (Кухня)',
+            usedByPuzzle: 'Time Puzzle',
+            generationVersion: 1,
+            history: [],
+            createdAt: new Date().toLocaleDateString()
+          },
+          {
+            id: 'qr_level_06_phys',
+            token: '3c8e1a5f9b2d704e6a8f1c3d5b7e902a',
+            destination: '/trace/29',
+            status: 'ACTIVE',
+            description: 'Level 06 Physical QR (Людина)',
+            usedByPuzzle: 'Social Puzzle',
+            generationVersion: 1,
+            history: [],
+            createdAt: new Date().toLocaleDateString()
+          }
+        ];
+      }
+
+      function saveQrs(qrs) {
+        localStorage.setItem('arg_dynamic_qrs', JSON.stringify(qrs));
+      }
+
+      function generateSecureToken() {
+        const chars = '0123456789abcdef';
+        let res = '';
+        for (let i = 0; i < 32; i++) {
+          res += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return res;
+      }
+
+      async function renderQrTable() {
+        const qrs = getSavedQrs();
+        qrTableBody.innerHTML = '';
+
+        if (qrs.length === 0) {
+          qrTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">Немає створених QR-кодів.</td></tr>';
+          return;
+        }
+
+        qrs.forEach((qr, idx) => {
+          const qrUrl = window.location.origin + '/qr/' + qr.token;
+          const tr = document.createElement('tr');
+          const canvasId = 'qr_canvas_' + idx;
+
+          tr.innerHTML = `
+            <td>
+              <div id="${canvasId}" style="width:64px; height:64px; background:#fff; border-radius:4px; padding:2px; display:flex; align-items:center; justify-content:center;"></div>
+            </td>
+            <td>
+              <strong>${qr.description}</strong><br />
+              <span style="font-size:0.75rem; color:var(--text-muted);">${qr.usedByPuzzle} · v${qr.generationVersion || 1}</span>
+            </td>
+            <td>
+              <code style="font-size:0.75rem; background:rgba(0,0,0,0.3); padding:0.2rem 0.4rem; border-radius:3px;">${qr.token.slice(0, 10)}...</code>
+              <button class="btn btn-secondary" style="padding:0.2rem 0.4rem; font-size:0.7rem; margin-left:0.3rem;" onclick="navigator.clipboard.writeText('${qrUrl}'); showToast('URL скопійовано!');">Copy</button>
+            </td>
+            <td><code>${qr.destination}</code></td>
+            <td>
+              <span class="badge ${qr.status === 'ACTIVE' ? 'badge-active' : 'badge-video'}">${qr.status}</span>
+            </td>
+            <td>
+              <div style="display:flex; flex-wrap:wrap; gap:0.3rem;">
+                <button class="btn btn-secondary" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="regenerateQr('${qr.id}')" title="Деактивувати старий і згенерувати новий">Regenerate</button>
+                <button class="btn btn-secondary" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="toggleQrStatus('${qr.id}')">${qr.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}</button>
+                <button class="btn btn-secondary" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="downloadQrPng('${qr.id}')">PNG</button>
+                <button class="btn btn-secondary" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="printQrCard('${qr.id}')">Print</button>
+                <button class="btn btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="deleteQr('${qr.id}')">Delete</button>
+              </div>
+            </td>
+          `;
+
+          qrTableBody.appendChild(tr);
+
+          setTimeout(() => {
+            drawCenterRabbitQR(document.getElementById(canvasId), qrUrl, 60);
+          }, 50);
+        });
+      }
+
+      function drawRabbitBadge(ctx, size) {
+        const badgeSize = Math.round(size * 0.24);
+        const bx = (size - badgeSize) / 2;
+        const by = (size - badgeSize) / 2;
+        const radius = Math.round(badgeSize * 0.2);
+
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = Math.max(1.5, Math.round(size * 0.008));
+        
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(bx, by, badgeSize, badgeSize, radius);
+        } else {
+          ctx.rect(bx, by, badgeSize, badgeSize);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        // Vector Rabbit Silhouette
+        const cx = size / 2;
+        const cy = size / 2;
+        const scale = badgeSize / 100;
+
+        ctx.fillStyle = "#000000";
+        // Body
+        ctx.beginPath();
+        ctx.ellipse(cx - 8 * scale, cy + 12 * scale, 22 * scale, 16 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head
+        ctx.beginPath();
+        ctx.ellipse(cx + 14 * scale, cy - 2 * scale, 12 * scale, 11 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ears
+        ctx.beginPath();
+        ctx.ellipse(cx + 10 * scale, cy - 22 * scale, 4.5 * scale, 13 * scale, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(cx + 20 * scale, cy - 20 * scale, 4 * scale, 11 * scale, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fluffy tail
+        ctx.beginPath();
+        ctx.arc(cx - 28 * scale, cy + 8 * scale, 6 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCenterRabbitQR(container, text, size) {
+        if (!container) return;
+        container.innerHTML = '';
+
+        const tempWrap = document.createElement('div');
+        tempWrap.style.display = 'none';
+        document.body.appendChild(tempWrap);
+
+        new QRCode(tempWrap, {
+          text: text,
+          width: size,
+          height: size,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        setTimeout(() => {
+          const srcCanvas = tempWrap.querySelector('canvas');
+          const destCanvas = document.createElement('canvas');
+          destCanvas.width = size;
+          destCanvas.height = size;
+          destCanvas.style.width = size + 'px';
+          destCanvas.style.height = size + 'px';
+          destCanvas.style.borderRadius = '4px';
+          const ctx = destCanvas.getContext('2d');
+
+          if (srcCanvas) {
+            ctx.drawImage(srcCanvas, 0, 0, size, size);
+            drawRabbitBadge(ctx, size);
+            container.appendChild(destCanvas);
+          } else {
+            const img = tempWrap.querySelector('img');
+            if (img) {
+              const i = new Image();
+              i.onload = () => {
+                ctx.drawImage(i, 0, 0, size, size);
+                drawRabbitBadge(ctx, size);
+                container.appendChild(destCanvas);
+              };
+              i.src = img.src;
+            }
+          }
+          document.body.removeChild(tempWrap);
+        }, 80);
+      }
+
+      window.downloadQrPng = function(id) {
+        const qrs = getSavedQrs();
+        const item = qrs.find(q => q.id === id);
+        if (!item) return;
+
+        const qrUrl = window.location.origin + '/qr/' + item.token;
+        const size = 512;
+        const tempWrap = document.createElement('div');
+        tempWrap.style.display = 'none';
+        document.body.appendChild(tempWrap);
+
+        new QRCode(tempWrap, {
+          text: qrUrl,
+          width: size,
+          height: size,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        setTimeout(() => {
+          const exportCanvas = document.createElement('canvas');
+          exportCanvas.width = size;
+          exportCanvas.height = size;
+          const ctx = exportCanvas.getContext('2d');
+
+          const processExport = (source) => {
+            ctx.drawImage(source, 0, 0, size, size);
+            drawRabbitBadge(ctx, size);
+
+            exportCanvas.toBlob((blob) => {
+              if (blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `qr_${item.description.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_rabbit.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('PNG QR з кроликом успішно завантажено!');
+              }
+            }, 'image/png');
+          };
+
+          const srcCanvas = tempWrap.querySelector('canvas');
+          if (srcCanvas) {
+            processExport(srcCanvas);
+          } else {
+            const img = tempWrap.querySelector('img');
+            if (img) {
+              const i = new Image();
+              i.onload = () => processExport(i);
+              i.src = img.src;
+            }
+          }
+
+          document.body.removeChild(tempWrap);
+        }, 120);
+      };
+
+      window.printQrCard = function(id) {
+        const qrs = getSavedQrs();
+        const item = qrs.find(q => q.id === id);
+        if (!item) return;
+
+        const qrUrl = window.location.origin + '/qr/' + item.token;
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Printable QR - ${item.description}</title>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+            <style>
+              body { margin: 0; padding: 40px; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+              .card { border: 2px solid #111; border-radius: 16px; padding: 30px; text-align: center; max-width: 320px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+              #printQr { margin: 0 auto 20px; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center; }
+              .clue-tag { font-size: 0.95rem; font-weight: 600; color: #111; letter-spacing: 0.05em; margin-bottom: 6px; }
+              .clue-sub { font-size: 0.8rem; color: #666; font-style: italic; }
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <div id="printQr"></div>
+              <div class="clue-tag">🐇 ${item.description}</div>
+              <div class="clue-sub">${item.usedByPuzzle}</div>
+            </div>
+            <script>
+              const tempDiv = document.createElement('div');
+              tempDiv.style.display = 'none';
+              document.body.appendChild(tempDiv);
+
+              new QRCode(tempDiv, {
+                text: "${qrUrl}",
+                width: 480,
+                height: 480,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+              });
+
+              setTimeout(() => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 480;
+                canvas.height = 480;
+                canvas.style.width = '240px';
+                canvas.style.height = '240px';
+                const ctx = canvas.getContext('2d');
+                
+                const src = tempDiv.querySelector('canvas') || tempDiv.querySelector('img');
+                if (src) {
+                  ctx.drawImage(src, 0, 0, 480, 480);
+                  
+                  // Draw center rabbit
+                  const size = 480;
+                  const badgeSize = 115;
+                  const bx = (size - badgeSize) / 2;
+                  const by = (size - badgeSize) / 2;
+                  ctx.fillStyle = "#ffffff";
+                  ctx.strokeStyle = "#000000";
+                  ctx.lineWidth = 4;
+                  ctx.fillRect(bx, by, badgeSize, badgeSize);
+                  ctx.strokeRect(bx, by, badgeSize, badgeSize);
+
+                  const cx = size / 2;
+                  const cy = size / 2;
+                  const scale = 1.15;
+                  ctx.fillStyle = "#000000";
+                  ctx.beginPath();
+                  ctx.ellipse(cx - 8 * scale, cy + 12 * scale, 22 * scale, 16 * scale, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.beginPath();
+                  ctx.ellipse(cx + 14 * scale, cy - 2 * scale, 12 * scale, 11 * scale, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.beginPath();
+                  ctx.ellipse(cx + 10 * scale, cy - 22 * scale, 4.5 * scale, 13 * scale, -0.2, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.beginPath();
+                  ctx.ellipse(cx + 20 * scale, cy - 20 * scale, 4 * scale, 11 * scale, 0.25, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.beginPath();
+                  ctx.arc(cx - 28 * scale, cy + 8 * scale, 6 * scale, 0, Math.PI * 2);
+                  ctx.fill();
+
+                  document.getElementById('printQr').appendChild(canvas);
+                  setTimeout(() => { window.print(); }, 400);
+                }
+              }, 150);
+            <\/script>
+          </body>
+          </html>
+        `);
+        printWindow.document.close();
+      };
+
+      /* ============================================================
+         FINALE MEDIA
+         ============================================================ */
+      const finaleTypeSelect = document.getElementById('finaleTypeSelect');
+      const finaleVideoInput = document.getElementById('finaleVideoInput');
+      const finalePhotoInput = document.getElementById('finalePhotoInput');
+      const finalVideoBox = document.getElementById('finalVideoBox');
+      const finalPhotoBox = document.getElementById('finalPhotoBox');
+
+      async function loadFinale() {
+        const saved = localStorage.getItem('arg_cfg_final_config');
+        if (saved) {
+          try {
+            const conf = JSON.parse(saved);
+            if (conf.greeting) document.getElementById('finalGreetingInput').value = conf.greeting;
+            if (conf.heart) document.getElementById('finalHeartInput').value = conf.heart;
+            if (conf.btnText) document.getElementById('finalBtnTextInput').value = conf.btnText;
+          } catch(e) {}
+        }
+
+        const vData = await dbGet('media', 'finale_video');
+        if (vData) {
+          finalVideoBox.innerHTML = `<video src="${vData.dataUrl}" controls style="width:100%; height:100%; object-fit:cover;"></video>`;
+        }
+      }
+
+      document.getElementById('saveFinalTextsBtn').addEventListener('click', async () => {
+        const greeting = document.getElementById('finalGreetingInput').value.trim();
+        const heart = document.getElementById('finalHeartInput').value.trim();
+        const btnText = document.getElementById('finalBtnTextInput').value.trim();
+
+        const conf = { greeting, heart, btnText };
+        localStorage.setItem('arg_cfg_final_config', JSON.stringify(conf));
+        await dbPut('config', { key: 'final_config', value: conf });
+        showToast('Тексти фіналу збережено!');
+      });
+
+      finaleVideoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await dbPut('media', {
+              id: 'finale_video',
+              name: file.name,
+              type: file.type,
+              size: formatBytes(file.size),
+              date: new Date().toLocaleDateString(),
+              dataUrl: reader.result
+            });
+            showToast('Final greeting video saved!');
+            loadFinale();
+            renderMediaTable();
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      finalePhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await dbPut('media', {
+              id: 'finale_photo',
+              name: file.name,
+              type: file.type,
+              size: formatBytes(file.size),
+              date: new Date().toLocaleDateString(),
+              dataUrl: reader.result
+            });
+            showToast('Final greeting photo saved!');
+            loadFinale();
+            renderMediaTable();
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      /* Reset Defaults */
+      document.getElementById('resetDefaultsBtn').addEventListener('click', async () => {
+        if (confirm('Reset custom apartment photos to default SVG placeholders?')) {
+          await dbDelete('media', 'place_photo_1');
+          await dbDelete('media', 'place_photo_2');
+          await dbDelete('media', 'place_photo_3');
+          showToast('Reset to placeholders.');
+          renderThreePlaces();
+          renderMediaTable();
+        }
+      });
+
+      /* Helpers */
+      function formatBytes(bytes) {
+        if (!+bytes) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+      }
+
+      async function loadAllData() {
+        await initDB();
+        await renderThreePlaces();
+        await renderAudioTable();
+        await renderMediaTable();
+        await renderQrTable();
+        await loadAnswersConfig();
+        await loadFinale();
+      }
+
+      checkAuth();
+      if (sessionStorage.getItem('arg_admin_auth') === 'valid_session') {
+        loadAllData();
+      }
+
+    })();
+  </script>
+</body>
+</html>

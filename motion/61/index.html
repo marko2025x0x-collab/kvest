@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       THEME & VARIABLES
+       ============================================================ */
+    :root {
+      --bg-dark:       #050505;
+      --bg-festive:    #0c0a14;
+      --text:          #ededeb;
+      --text-muted:    #a39fa8;
+      --gold:          #fbbf24;
+      --rose:          #f472b6;
+      --font-serif:    'EB Garamond', Georgia, serif;
+      --font-sans:     'Inter', system-ui, sans-serif;
+      --font-display:  'Outfit', sans-serif;
+      --max-w:         780px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg-dark);
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.15rem, 2.8vw, 1.35rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 2.5s ease;
+    }
+
+    body.festive-active {
+      background: radial-gradient(circle at 50% 25%, #1d1533 0%, #0c0a14 70%, #06050a 100%);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    #confettiCanvas.visible {
+      opacity: 1;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(4.5rem, 12vw, 8rem) clamp(1.5rem, 6vw, 2.5rem) 12rem;
+      position: relative;
+      z-index: 20;
+      text-align: center;
+    }
+
+    /* Screen Blocks */
+    .screen-block {
+      margin-bottom: clamp(2.5rem, 7vw, 4.5rem);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .screen-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    p {
+      margin-bottom: 1.2em;
+      color: var(--text);
+    }
+
+    p.muted {
+      color: var(--text-muted);
+    }
+
+    /* Giant Birthday Reveal */
+    .birthday-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 7.5vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 10%, #ffd875 40%, #ff88b6 75%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 2rem 0 2.5rem;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 1.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .birthday-heading.visible {
+      opacity: 1;
+      transform: scale(1);
+      animation: titleGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      0% { filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.25)); }
+      100% { filter: drop-shadow(0 0 35px rgba(244, 114, 182, 0.45)); }
+    }
+
+    .heart-highlight {
+      color: #f43f5e;
+      display: inline-block;
+      animation: heartBeat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.25); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.18); }
+    }
+
+    /* Tease & Reveal Button */
+    .open-video-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 2.5rem auto 0;
+      padding: 1.1rem 2.8rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 35px rgba(244, 114, 182, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(10px);
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.4, 1);
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .open-video-btn.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .open-video-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.08));
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 15px 45px rgba(251, 191, 36, 0.35);
+    }
+
+    /* Video Player Container */
+    .video-reveal-wrap {
+      display: none;
+      margin: 3.5rem auto 2.5rem;
+      max-width: 960px;
+      width: 100%;
+      border-radius: clamp(16px, 3vw, 24px);
+      overflow: hidden;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), 0 0 50px rgba(167, 139, 250, 0.15);
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .video-reveal-wrap.active {
+      display: block;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .main-video {
+      width: 100%;
+      max-height: 75vh;
+      display: block;
+      outline: none;
+    }
+
+    .video-placeholder {
+      padding: 5rem 2rem;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    /* Post-Video Wrap */
+    .post-video-block {
+      display: none;
+      margin-top: 3.5rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .post-video-block.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Running Rabbit Elements */
+    .runner-rabbit {
+      position: fixed;
+      bottom: 20%;
+      left: -90px;
+      width: 65px;
+      height: 52px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .runner-rabbit svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+    }
+
+    .mini-rabbit-badge {
+      display: inline-block;
+      width: 44px;
+      height: 36px;
+      margin: 1.5rem auto 0.5rem;
+      opacity: 0.9;
+    }
+
+    .mini-rabbit-badge svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: opacity 0.3s ease !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- SVG Rabbit Template -->
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+  </svg>
+
+  <div class="runner-rabbit" id="runRabbit" aria-hidden="true">
+    <svg><use href="#rabbit-symbol"/></svg>
+  </div>
+
+  <main class="container" id="mainContainer">
+
+    <!-- PHASE 1: DARK INTRO -->
+    <div class="screen-block" id="blockIntro">
+      <p id="txtIntro1">Ти дійшла.</p>
+      <p class="muted" id="txtIntro2">Нарешті.</p>
+    </div>
+
+    <!-- PHASE 2: CELEBRATION REVEAL -->
+    <div class="screen-block" id="blockReveal">
+      <h1 class="birthday-heading" id="txtGreeting">З ДНЕМ НАРОДЖЕННЯ, АНДРІАНО! 🎉</h1>
+      
+      <p id="txtNarrative1">Ти таки пішла за кроликом.</p>
+      <p class="muted" id="txtNarrative2">І, здається, він привів тебе саме сюди.</p>
+    </div>
+
+    <div class="screen-block" id="blockGratitude">
+      <p class="muted" id="txtGratitude1">Дякуємо, що не здалася.</p>
+      <p id="txtGratitude2">І що перевіряла навіть те, що виглядало трохи підозріло.</p>
+      <p class="muted" style="margin-top: 1.8rem;" id="txtGratitude3">Це все було для тебе.</p>
+      <p style="font-size: 1.3em; margin-top: 1.5rem;" id="txtHeart">З днем народження <span class="heart-highlight">❤️</span></p>
+    </div>
+
+    <!-- PHASE 3: TEASE & OPEN BUTTON -->
+    <div class="screen-block" id="blockTease">
+      <p id="txtTease1">Є ще дещо.</p>
+      <p class="muted" id="txtTease2">Ти ж не думала, що все закінчиться просто текстом?</p>
+
+      <button class="open-video-btn" id="openVideoBtn" aria-label="Відкрити привітання">
+        <span>🐇</span> <span id="btnText">ВІДКРИТИ</span>
+      </button>
+    </div>
+
+    <!-- PHASE 4: VIDEO CONTAINER -->
+    <div class="video-reveal-wrap" id="videoWrap">
+      <video class="main-video" id="finalVideo" controls playsinline preload="metadata">
+        <source id="videoSource" src="" type="video/mp4" />
+        Ваш браузер не підтримує відтворення відео.
+      </video>
+      <div class="video-placeholder" id="videoPlaceholder" style="display:none;">
+        <p>🎬 Тут мало бути дещо дуже важливе.</p>
+        <p class="muted" style="font-size:0.9rem; margin-top:0.5rem;">(Відео привітання завантажується в Admin Panel)</p>
+      </div>
+    </div>
+
+    <!-- PHASE 5: POST-VIDEO FINALE -->
+    <div class="post-video-block" id="postVideoBlock">
+      <p id="txtPost1">Ну ось.</p>
+      <p class="muted" id="txtPost2">Тепер точно все.</p>
+      
+      <div class="mini-rabbit-badge">
+        <svg><use href="#rabbit-symbol"/></svg>
+      </div>
+
+      <p style="font-size: 1.25em; margin-top: 1rem;" id="txtPost3">З днем народження ще раз <span class="heart-highlight">❤️</span></p>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         DYNAMIC ADMIN CONFIGURATION LOADER
+         ============================================================ */
+      function getFinalConfig() {
+        let conf = {
+          greeting: 'З ДНЕМ НАРОДЖЕННЯ, АНДРІАНО! 🎉',
+          intro1: 'Ти дійшла.',
+          intro2: 'Нарешті.',
+          narrative1: 'Ти таки пішла за кроликом.',
+          narrative2: 'І, здається, він привів тебе саме сюди.',
+          gratitude1: 'Дякуємо, що не здалася.',
+          gratitude2: 'І що перевіряла навіть те, що виглядало трохи підозріло.',
+          gratitude3: 'Це все було для тебе.',
+          heart: 'З днем народження ❤️',
+          tease1: 'Є ще дещо.',
+          tease2: 'Ти ж не думала, що все закінчиться просто текстом?',
+          btnText: 'ВІДКРИТИ',
+          post1: 'Ну ось.',
+          post2: 'Тепер точно все.',
+          post3: 'З днем народження ще раз ❤️'
+        };
+
+        try {
+          const saved = localStorage.getItem('arg_cfg_final_config');
+          if (saved) {
+            conf = { ...conf, ...JSON.parse(saved) };
+          }
+        } catch (e) {}
+
+        return conf;
+      }
+
+      const conf = getFinalConfig();
+      const txtGreeting = document.getElementById('txtGreeting');
+      if (txtGreeting) txtGreeting.textContent = conf.greeting;
+
+      /* ============================================================
+         CONFETTI ENGINE (PHYSICS & ELEGANT EDGES)
+         ============================================================ */
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let confettiAnimationId;
+      let confettiDensity = 75;
+
+      const COLORS = ['#fbbf24', '#f472b6', '#a78bfa', '#60a5fa', '#34d399', '#ffffff', '#fde047'];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      class Particle {
+        constructor() {
+          this.reset(true);
+        }
+
+        reset(initial) {
+          // Prefer edges to keep center text legible
+          const isLeft = Math.random() < 0.5;
+          const edgeOffset = Math.random() * (canvas.width * 0.38);
+          this.x = isLeft ? edgeOffset : canvas.width - edgeOffset;
+
+          this.y = initial ? Math.random() * canvas.height : -20;
+          this.size = Math.random() * 8 + 6;
+          this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+          this.speedY = Math.random() * 2 + 1.2;
+          this.speedX = (Math.random() - 0.5) * 1.4;
+          this.rotation = Math.random() * 360;
+          this.rotationSpeed = (Math.random() - 0.5) * 4;
+          this.opacity = Math.random() * 0.6 + 0.4;
+        }
+
+        update() {
+          this.y += this.speedY;
+          this.x += this.speedX;
+          this.rotation += this.rotationSpeed;
+
+          if (this.y > canvas.height + 20) {
+            this.reset(false);
+          }
+        }
+
+        draw() {
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate((this.rotation * Math.PI) / 180);
+          ctx.globalAlpha = this.opacity;
+          ctx.fillStyle = this.color;
+          ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+          ctx.restore();
+        }
+      }
+
+      function initConfetti() {
+        particles = [];
+        for (let i = 0; i < confettiDensity; i++) {
+          particles.push(new Particle());
+        }
+      }
+
+      function renderConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+        confettiAnimationId = requestAnimationFrame(renderConfetti);
+      }
+
+      /* ============================================================
+         ORCHESTRATED FINALE SEQUENCE TIMELINE
+         ============================================================ */
+      const blockIntro = document.getElementById('blockIntro');
+      const blockReveal = document.getElementById('blockReveal');
+      const blockGratitude = document.getElementById('blockGratitude');
+      const blockTease = document.getElementById('blockTease');
+      const openVideoBtn = document.getElementById('openVideoBtn');
+      const rabbit = document.getElementById('runRabbit');
+      const videoWrap = document.getElementById('videoWrap');
+      const finalVideo = document.getElementById('finalVideo');
+      const videoSource = document.getElementById('videoSource');
+      const videoPlaceholder = document.getElementById('videoPlaceholder');
+      const postVideoBlock = document.getElementById('postVideoBlock');
+
+      async function runFinaleTimeline() {
+        // Step 1: Dark intro appears
+        setTimeout(() => {
+          blockIntro.classList.add('visible');
+        }, 800);
+
+        // Step 2: Rabbit dashes through dark screen, pauses in center
+        setTimeout(() => {
+          if (rabbit) {
+            rabbit.style.opacity = '1';
+            rabbit.style.transition = 'transform 2.2s cubic-bezier(0.2, 0.9, 0.4, 1)';
+            rabbit.style.transform = 'translateX(calc(50vw - 32px))';
+
+            setTimeout(() => {
+              rabbit.style.opacity = '0';
+              rabbit.style.transition = 'opacity 0.6s ease';
+            }, 2400);
+          }
+        }, 2200);
+
+        // Step 3: Shift from Dark to Festive atmosphere & start Confetti
+        setTimeout(() => {
+          document.body.classList.add('festive-active');
+          canvas.classList.add('visible');
+          initConfetti();
+          renderConfetti();
+
+          blockReveal.classList.add('visible');
+          txtGreeting.classList.add('visible');
+        }, 4600);
+
+        // Step 4: Gratitude & Warm message
+        setTimeout(() => {
+          blockGratitude.classList.add('visible');
+        }, 7200);
+
+        // Step 5: Tease message & Open button
+        setTimeout(() => {
+          blockTease.classList.add('visible');
+          openVideoBtn.classList.add('visible');
+        }, 9800);
+      }
+
+      runFinaleTimeline();
+
+      /* ============================================================
+         MEDIA SYSTEM: ACTIVE VIDEO LOADER
+         ============================================================ */
+      async function loadActiveVideo() {
+        try {
+          // Check IndexedDB
+          const req = indexedDB.open('ARG_Admin_Storage', 1);
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            if (db.objectStoreNames.contains('media')) {
+              const tx = db.transaction('media', 'readonly');
+              const store = tx.objectStore('media');
+              const getReq = store.get('finale_video');
+              getReq.onsuccess = () => {
+                if (getReq.result && getReq.result.dataUrl) {
+                  videoSource.src = getReq.result.dataUrl;
+                  finalVideo.load();
+                } else {
+                  showVideoPlaceholder();
+                }
+              };
+            } else {
+              showVideoPlaceholder();
+            }
+          };
+          req.onerror = () => showVideoPlaceholder();
+        } catch (e) {
+          showVideoPlaceholder();
+        }
+      }
+
+      function showVideoPlaceholder() {
+        videoPlaceholder.style.display = 'block';
+        finalVideo.style.display = 'none';
+      }
+
+      loadActiveVideo();
+
+      /* ============================================================
+         BUTTON CLICK -> VIDEO REVEAL & POST-VIDEO SEQUENCE
+         ============================================================ */
+      openVideoBtn.addEventListener('click', () => {
+        openVideoBtn.style.pointerEvents = 'none';
+        openVideoBtn.style.opacity = '0.5';
+
+        // Rabbit dashes in front of video container
+        if (rabbit) {
+          rabbit.style.bottom = '35%';
+          rabbit.style.transform = 'translateX(-100px)';
+          rabbit.style.opacity = '1';
+          rabbit.style.transition = 'transform 1.8s cubic-bezier(0.25, 1, 0.5, 1)';
+          setTimeout(() => {
+            rabbit.style.transform = 'translateX(calc(100vw + 120px))';
+          }, 100);
+        }
+
+        setTimeout(() => {
+          videoWrap.classList.add('active');
+          videoWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 800);
+      });
+
+      // When video finishes playback:
+      finalVideo.addEventListener('ended', () => {
+        // Softly boost confetti
+        confettiDensity = 130;
+        initConfetti();
+
+        // Rabbit dashes across bottom
+        if (rabbit) {
+          rabbit.style.bottom = '12%';
+          rabbit.style.transform = 'translateX(-100px)';
+          rabbit.style.opacity = '1';
+          rabbit.style.transition = 'transform 2s ease';
+          setTimeout(() => {
+            rabbit.style.transform = 'translateX(calc(100vw + 120px))';
+          }, 100);
+        }
+
+        setTimeout(() => {
+          postVideoBlock.classList.add('visible');
+          postVideoBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 1000);
+      });
+
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>

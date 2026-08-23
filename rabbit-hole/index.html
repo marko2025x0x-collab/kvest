@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CONFIG
+       ============================================================ */
+    :root {
+      --bg:          #050505;
+      --text:        #f0f0e8;
+      --text-muted:  #888880;
+      --text-dim:    #3a3a36;
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --ease-cinema: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
+      font-size: clamp(1.1rem, 3vw, 1.35rem);
+      line-height: 1.75;
+    }
+
+    /* ============================================================
+       SECTIONS
+       ============================================================ */
+    .section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(3rem, 8vw, 6rem) clamp(1.8rem, 6vw, 4rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-inner {
+      max-width: 600px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ============================================================
+       TEXT ANIMATION — базові стани
+       ============================================================ */
+
+    /* Рядок чекає на reveal */
+    .line {
+      opacity: 0;
+      will-change: opacity, transform, filter;
+    }
+
+    /* Варіант A — blur + slideUp (основний) */
+    .line.anim-a {
+      transform: translateY(14px);
+      filter: blur(6px);
+      transition:
+        opacity 900ms var(--ease-cinema),
+        transform 900ms var(--ease-cinema),
+        filter 900ms var(--ease-cinema);
+    }
+
+    /* Варіант B — просто fade знизу, без blur */
+    .line.anim-b {
+      transform: translateY(22px);
+      transition:
+        opacity 1100ms var(--ease-cinema),
+        transform 1100ms var(--ease-cinema);
+    }
+
+    /* Варіант C — fade зверху */
+    .line.anim-c {
+      transform: translateY(-10px);
+      filter: blur(4px);
+      transition:
+        opacity 1400ms var(--ease-cinema),
+        transform 1400ms var(--ease-cinema),
+        filter 1300ms var(--ease-cinema);
+    }
+
+    /* Варіант D — дуже повільний, для кінематографічних пауз */
+    .line.anim-d {
+      transform: translateY(8px);
+      transition:
+        opacity 1800ms var(--ease-cinema),
+        transform 1600ms var(--ease-cinema);
+    }
+
+    /* Активний стан — елемент проявлений */
+    .line.revealed {
+      opacity: 1;
+      transform: translateY(0) !important;
+      filter: blur(0) !important;
+    }
+
+    /* ============================================================
+       ТЕКСТОВІ СТИЛІ
+       ============================================================ */
+    .text-large {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 500;
+      line-height: 1.3;
+      margin-bottom: 0.5em;
+      letter-spacing: -0.01em;
+    }
+
+    .text-normal {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      line-height: 1.8;
+      margin-bottom: 0.4em;
+      color: var(--text);
+    }
+
+    .text-muted {
+      font-size: clamp(0.9rem, 2vw, 1.05rem);
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 0.3em;
+    }
+
+    .text-accent {
+      font-style: italic;
+      color: rgba(240,240,232,0.55);
+      font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+    }
+
+    /* виділена фраза (section 3) */
+    .phrase-highlight {
+      font-style: italic;
+      font-size: clamp(1.15rem, 3vw, 1.5rem);
+      color: var(--text);
+      margin: 0.8em 0;
+      padding-left: 1.2em;
+      border-left: 1px solid rgba(255,255,255,0.15);
+      line-height: 1.5;
+    }
+
+    /* акцентне питання (section 6) */
+    .question-accent {
+      font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+      font-style: italic;
+      color: var(--text);
+      line-height: 1.35;
+      margin: 0.6em 0 1em;
+      letter-spacing: -0.01em;
+    }
+
+    .text-space { margin-bottom: 1em; }
+
+    /* ============================================================
+       RABBIT
+       ============================================================ */
+
+    /* Кролик що пробігає */
+    .rabbit-runner {
+      position: absolute;
+      pointer-events: none !important;
+      z-index: 1;
+      opacity: 0;
+      bottom: 15%;
+      will-change: transform, opacity;
+    }
+
+    .rabbit-runner svg {
+      width: clamp(60px, 12vw, 90px);
+      height: auto;
+      display: block;
+    }
+
+    /* Section 1 — пробіг ліворуч направо */
+    #rabbit-s1 {
+      left: -120px;
+      bottom: 20%;
+    }
+
+    #rabbit-s1.run {
+      animation: runRightLoop 5.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Section 3 — пробіг праворуч наліво */
+    #rabbit-s3 {
+      right: -120px;
+      bottom: 12%;
+    }
+
+    #rabbit-s3.run {
+      animation: runLeftLoop 5.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Section 5 — далеко на фоні, маленький */
+    #rabbit-s5 {
+      left: -80px;
+      bottom: 8%;
+      opacity: 0;
+    }
+
+    #rabbit-s5.run {
+      animation: runRightFarLoop 6.5s cubic-bezier(0.3, 0, 0.7, 1) infinite;
+    }
+
+    /* Section 8 — забігає прямо в центр нори */
+    #rabbit-s8 {
+      right: -80px;
+      bottom: clamp(1.8rem, 5vw, 3.2rem);
+      z-index: 5;
+    }
+
+    #rabbit-s8.run {
+      animation: runIntoBurrowLoop 6.5s cubic-bezier(0.35, 0, 0.45, 1) infinite;
+    }
+
+    @keyframes runRightLoop {
+      0%   { transform: translateX(0) translateY(0); opacity: 0; }
+      4%   { opacity: 1; }
+      15%  { transform: translateX(calc(25vw + 120px)) translateY(-8px); }
+      30%  { transform: translateX(calc(50vw + 120px)) translateY(0); }
+      45%  { transform: translateX(calc(75vw + 120px)) translateY(-6px); }
+      56%  { opacity: 1; }
+      60%  { transform: translateX(calc(100vw + 200px)) translateY(0); opacity: 0; }
+      100% { transform: translateX(0) translateY(0); opacity: 0; }
+    }
+
+    @keyframes runLeftLoop {
+      0%   { transform: translateX(0) scaleX(-1) translateY(0); opacity: 0; }
+      4%   { opacity: 1; }
+      15%  { transform: translateX(calc(-25vw - 120px)) scaleX(-1) translateY(-6px); }
+      30%  { transform: translateX(calc(-50vw - 120px)) scaleX(-1) translateY(0); }
+      45%  { transform: translateX(calc(-75vw - 120px)) scaleX(-1) translateY(-5px); }
+      56%  { opacity: 1; }
+      60%  { transform: translateX(calc(-100vw - 200px)) scaleX(-1) translateY(0); opacity: 0; }
+      100% { transform: translateX(0) scaleX(-1) translateY(0); opacity: 0; }
+    }
+
+    @keyframes runRightFarLoop {
+      0%   { transform: translateX(0) scale(0.45) translateY(0); opacity: 0; }
+      5%   { opacity: 0.5; }
+      20%  { transform: translateX(calc(30vw + 80px)) scale(0.45) translateY(-5px); }
+      40%  { transform: translateX(calc(60vw + 80px)) scale(0.45) translateY(0); }
+      55%  { transform: translateX(calc(90vw + 80px)) scale(0.45) translateY(-3px); opacity: 0.4; }
+      62%  { transform: translateX(calc(100vw + 120px)) scale(0.45) translateY(0); opacity: 0; }
+      100% { transform: translateX(0) scale(0.45) translateY(0); opacity: 0; }
+    }
+
+    /* ============================================================
+       BURROW — кроляча нора (занурення)
+       ============================================================ */
+
+    /* Анімація кролика: біг справа -> занурення в центр нори -> зникнення */
+    @keyframes runIntoBurrowLoop {
+      0%   { transform: translateX(0) scaleX(-1) scale(0.85) translateY(0); opacity: 0; }
+      4%   { opacity: 1; }
+      30%  { transform: translateX(calc(-28vw)) scaleX(-1) scale(0.8) translateY(-4px); opacity: 1; }
+      45%  { transform: translateX(calc(-43vw)) scaleX(-1) scale(0.7) translateY(0); opacity: 1; }
+      54%  { transform: translateX(calc(-49vw)) scaleX(-1) scale(0.48) translateY(10px); opacity: 0.9; }
+      62%  { transform: translateX(calc(-52vw)) scaleX(-1) scale(0.24) translateY(18px); opacity: 0.4; }
+      68%  { transform: translateX(calc(-53vw)) scaleX(-1) scale(0.05) translateY(24px); opacity: 0; }
+      100% { transform: translateX(0) scaleX(-1) scale(0.85) translateY(0); opacity: 0; }
+    }
+
+    /* Яскравіше дихання нори */
+    @keyframes burrowBreath {
+      0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 8px rgba(255,255,255,0.08)); }
+      50%       { opacity: 0.92; transform: translateX(-50%) scale(1.03); filter: drop-shadow(0 0 18px rgba(255,255,255,0.22)); }
+    }
+
+    /* ============================================================
+       BAIT ELEMENTS
+       ============================================================ */
+
+    /* Section 2 — незвичний простір */
+    .bait-space {
+      display: inline-block;
+      width: 2.2em;
+      height: 1px;
+      cursor: text;
+      position: relative;
+    }
+
+    /* Section 3 — маленький символ */
+    .bait-symbol {
+      display: inline-block;
+      color: var(--text-dim);
+      font-size: 0.55em;
+      vertical-align: middle;
+      margin-left: 0.3em;
+      cursor: default;
+      user-select: none;
+      transition: opacity 600ms ease;
+      opacity: 0.4;
+    }
+
+    .bait-symbol:hover { opacity: 0.7; }
+
+    /* Section 4 — підозрілий рядок */
+    .bait-line {
+      color: rgba(240,240,232,0.22);
+      font-style: italic;
+      font-size: 0.8em;
+      cursor: default;
+      user-select: none;
+      margin-top: 0.8em;
+      transition: color 500ms ease;
+    }
+
+    .bait-line:hover { color: rgba(240,240,232,0.38); }
+
+    /* Section 4 — «зайва» крапка */
+    .bait-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      vertical-align: middle;
+      margin-left: 0.5em;
+      cursor: default;
+      transition: background 400ms ease, transform 300ms ease;
+    }
+
+    .bait-dot:hover {
+      background: rgba(255,255,255,0.32);
+      transform: scale(1.4);
+    }
+
+    /* Section 4 — «тінь» тексту */
+    .bait-shadow-text {
+      color: rgba(240,240,232,0.07);
+      font-size: 0.75em;
+      margin-top: 1.2em;
+      letter-spacing: 0.05em;
+      user-select: none;
+      cursor: default;
+      transition: color 800ms ease;
+    }
+
+    .bait-shadow-text:hover { color: rgba(240,240,232,0.13); }
+
+    /* Section 8 — глибокий bait (символ) */
+    .bait-deep {
+      position: absolute;
+      bottom: clamp(1.5rem, 4vw, 3rem);
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      color: rgba(255,255,255,0.09);
+      cursor: default;
+      user-select: none;
+      transition: color 600ms ease, opacity 600ms ease;
+    }
+
+    .bait-deep:hover { color: rgba(255,255,255,0.17); }
+
+    .bait-deep.flicker {
+      animation: baitFlicker 800ms ease;
+    }
+
+    @keyframes baitFlicker {
+      0%   { opacity: 1; }
+      20%  { opacity: 0.3; }
+      40%  { opacity: 0.9; }
+      60%  { opacity: 0.2; }
+      80%  { opacity: 0.8; }
+      100% { opacity: 0; }
+    }
+
+    /* ============================================================
+       REAL CLUE — кроляча нора (це і є двері)
+       ============================================================ */
+    #REAL_CLUE {
+      position: absolute;
+      bottom: 2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(140px, 30vw, 230px);
+      height: auto;
+      opacity: 0.7;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 10;
+      transition: opacity 800ms ease, filter 800ms ease;
+      animation: burrowBreath 3.5s ease-in-out infinite;
+    }
+
+    #REAL_CLUE:hover {
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 22px rgba(255,255,255,0.35)) !important;
+      transition: opacity 400ms ease, filter 400ms ease;
+    }
+
+    #REAL_CLUE svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Section 9 — subtle visual hint */
+    .hint-subtle {
+      display: block;
+      margin-top: 2rem;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .section-9:hover .hint-subtle,
+    .hint-subtle.show {
+      opacity: 1;
+    }
+
+    /* Section 10 — декоративне звернення до нори */
+    .burrow-echo {
+      position: absolute;
+      bottom: clamp(2rem, 5vw, 3.5rem);
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0.22;
+      width: clamp(70px, 14vw, 100px);
+      height: auto;
+      pointer-events: none;
+      animation: burrowEchoBreath 4s ease-in-out infinite;
+    }
+
+    @keyframes burrowEchoBreath {
+      0%, 100% { opacity: 0.16; transform: translateX(-50%) scale(1); }
+      50%       { opacity: 0.32; transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* ============================================================
+       DISCOVERY SEQUENCE
+       ============================================================ */
+    .discovery-overlay {
+      position: fixed;
+      inset: 0;
+      background: #030303;
+      z-index: 99998;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 600ms ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .discovery-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .discovery-line1,
+    .discovery-line2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(4px);
+      transition:
+        opacity 1000ms var(--ease-cinema),
+        transform 1000ms var(--ease-cinema),
+        filter 1000ms var(--ease-cinema);
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .discovery-line1.show {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .discovery-line2 {
+      margin-top: 2.5rem;
+      font-style: italic;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .discovery-line2.show {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .discovery-line2:hover {
+      opacity: 0.75;
+      transition: opacity 400ms ease;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 480px) {
+      .section {
+        padding: 2.5rem 1.4rem;
+      }
+      .phrase-highlight {
+        padding-left: 0.8em;
+      }
+    }
+
+    /* prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .line {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+      }
+      .rabbit-runner { display: none; }
+      * { animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       SECTION 1 — «Ти все-таки тут.»
+       Кролик: ТАК (пробігає ліворуч→праворуч)
+       ============================================================ -->
+  <section class="section section-1" id="s1" data-rabbit="s1">
+    <div class="section-inner">
+
+      <p class="text-large line anim-a" style="transition-delay:0ms">
+        Ти все-таки тут.
+      </p>
+
+      <p class="text-muted line anim-b" style="transition-delay:300ms">
+        &hellip;
+      </p>
+
+      <p class="text-normal line anim-a" style="transition-delay:600ms">
+        Чесно кажучи, я не був упевнений, що ти це зробиш.
+      </p>
+
+      <p class="text-normal line anim-b" style="transition-delay:1000ms">
+        Але якщо ти все ж наважилася зайти, напевно, відступати вже надто пізно.
+      </p>
+
+      <p class="text-accent line anim-d" style="transition-delay:1500ms">
+        :)
+      </p>
+
+    </div>
+
+    <!-- Кролик section 1 -->
+    <div class="rabbit-runner" id="rabbit-s1" aria-hidden="true">
+      <svg viewBox="0 -14 200 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+        <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+        <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+        <circle cx="159" cy="62" r="3.5" fill="#050505"/>
+        <circle cx="160" cy="61" r="1.2" fill="white"/>
+        <ellipse cx="100" cy="88" rx="52" ry="36" fill="white"/>
+        <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+        <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+        <ellipse cx="155" cy="124" rx="14" ry="7" transform="rotate(5 155 124)" fill="white"/>
+        <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+        <ellipse cx="60" cy="122" rx="18" ry="8" transform="rotate(5 60 122)" fill="white"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 2 — «Озирнися»
+       Bait: незвичний пробіл у тексті
+       ============================================================ -->
+  <section class="section section-2" id="s2">
+    <div class="section-inner">
+
+      <p class="text-large line anim-b" style="transition-delay:0ms">
+        Для початку просто озирнися.
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:400ms">
+        Не буквально.
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:700ms">
+        Хоча можеш і буквально.
+      </p>
+
+      <p class="text-normal line anim-b" style="transition-delay:1100ms">
+        Тут немає інструкцій, правил чи кнопки «почати».<span class="bait-space" id="bait-space-2" aria-hidden="true">&thinsp;</span>
+      </p>
+
+      <p class="text-muted line anim-c" style="transition-delay:1500ms">
+        Принаймні, їх не залишали на видному місці.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 3 — «Не все є тим, чим здається»
+       Кролик: ТАК (праворуч→ліворуч)
+       Bait: маленький символ
+       ============================================================ -->
+  <section class="section section-3" id="s3" data-rabbit="s3">
+    <div class="section-inner">
+
+      <p class="text-normal line anim-a" style="transition-delay:0ms">
+        Єдине, що тобі потрібно знати:
+      </p>
+
+      <div class="phrase-highlight line anim-d" style="transition-delay:500ms">
+        не все тут є тим, чим здається.<span class="bait-symbol" id="bait-sym-3" aria-hidden="true">◦</span>
+      </div>
+
+      <p class="text-muted line anim-b" style="transition-delay:1000ms">
+        Деякі речі просто створюють настрій.
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:1300ms">
+        Деякі намагаються тебе заплутати.
+      </p>
+
+      <p class="text-normal line anim-c" style="transition-delay:1700ms">
+        А деякі чекають, поки ти звернеш на них увагу.
+      </p>
+
+    </div>
+
+    <!-- Кролик section 3 -->
+    <div class="rabbit-runner" id="rabbit-s3" aria-hidden="true">
+      <svg viewBox="0 -14 200 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+        <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+        <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+        <circle cx="159" cy="62" r="3.5" fill="#050505"/>
+        <circle cx="160" cy="61" r="1.2" fill="white"/>
+        <ellipse cx="100" cy="88" rx="52" ry="36" fill="white"/>
+        <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+        <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+        <ellipse cx="155" cy="124" rx="14" ry="7" transform="rotate(5 155 124)" fill="white"/>
+        <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+        <ellipse cx="60" cy="122" rx="18" ry="8" transform="rotate(5 60 122)" fill="white"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 4 — «Ти вже помітила щось дивне»
+       Bait: 3 елементи
+       ============================================================ -->
+  <section class="section section-4" id="s4">
+    <div class="section-inner">
+
+      <p class="text-normal line anim-b" style="transition-delay:0ms">
+        Можливо, ти вже помітила щось дивне.
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:400ms">
+        Рядок, який виглядає зайвим.<span class="bait-dot" id="bait-dot-4" aria-hidden="true"></span>
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:700ms">
+        Символ, якого не мало бути.
+      </p>
+
+      <p class="text-muted line anim-b" style="transition-delay:950ms">
+        Місце, на яке хочеться натиснути.
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:1200ms">
+        Або, навпаки, щось, чого тут явно бракує.
+      </p>
+
+      <!-- Bait: підозрілий рядок (виглядає як частина тексту) -->
+      <p class="bait-line line anim-d" id="bait-line-4" style="transition-delay:1600ms" aria-hidden="true">
+        це не той рядок, на який варто звертати увагу
+      </p>
+
+      <p class="text-normal line anim-c" style="transition-delay:2000ms">
+        Не поспішай.
+      </p>
+
+      <p class="text-muted line anim-b" style="transition-delay:2300ms">
+        У цій історії уважність важливіша за швидкість.
+      </p>
+
+      <!-- Bait: «тінь» тексту -->
+      <p class="bait-shadow-text" id="bait-shadow-4" aria-hidden="true">
+        &middot;&nbsp;&middot;&nbsp;&middot;
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 5 — «Одна дівчина побігла за кроликом»
+       Кролик: ТАК (далеко на фоні)
+       Сліди лап
+       ============================================================ -->
+  <section class="section section-5" id="s5" data-rabbit="s5">
+    <div class="section-inner">
+
+      <p class="text-normal line anim-a" style="transition-delay:0ms">
+        Колись одна дівчина теж просто побачила білого кролика.
+      </p>
+
+      <p class="text-muted line anim-b" style="transition-delay:500ms">
+        Вона могла пройти повз.
+      </p>
+
+      <p class="text-normal line anim-a" style="transition-delay:900ms">
+        Але, мабуть, у якийсь момент подумала:
+      </p>
+
+      <p class="text-accent line anim-d" style="transition-delay:1300ms">
+        «А може таки глянути, куди він біжить?»
+      </p>
+
+      <p class="text-muted line anim-c" style="transition-delay:1900ms">
+        Ну… далі ти приблизно знаєш, що сталося.
+      </p>
+
+    </div>
+
+    <!-- Кролик section 5 — маленький, далеко -->
+    <div class="rabbit-runner" id="rabbit-s5" aria-hidden="true">
+      <svg viewBox="0 -14 200 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+        <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+        <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+        <circle cx="159" cy="62" r="3.5" fill="#050505"/>
+        <ellipse cx="100" cy="88" rx="52" ry="36" fill="white"/>
+        <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+        <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+        <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 6 — «Що можна відкрити без ключа?»
+       ============================================================ -->
+  <section class="section section-6" id="s6">
+    <div class="section-inner">
+
+      <p class="text-normal line anim-b" style="transition-delay:0ms">
+        Тож почнемо з простого.
+      </p>
+
+      <p class="question-accent line anim-d" style="transition-delay:600ms">
+        Що можна відкрити, не маючи ключа?
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:1300ms">
+        Подумай добре.
+      </p>
+
+      <p class="text-normal line anim-b" style="transition-delay:1800ms">
+        Відповідь може бути ближчою, ніж здається.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 7 — «Якщо відповідь здалася очевидною»
+       Візуальна пауза
+       ============================================================ -->
+  <section class="section section-7" id="s7">
+    <div class="section-inner">
+
+      <p class="text-muted line anim-c" style="transition-delay:0ms">
+        Якщо перша відповідь здалася надто очевидною&thinsp;—
+      </p>
+
+      <p class="text-normal line anim-d" style="transition-delay:700ms">
+        можливо, це саме те, на що розраховували.
+      </p>
+
+      <p class="text-muted line anim-b" style="transition-delay:1400ms; margin-top:1.2em;">
+        Спробуй подивитися на питання інакше.
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:1900ms">
+        Не як на загадку про двері.
+      </p>
+
+      <p class="text-normal line anim-d" style="transition-delay:2400ms">
+        А як на підказку про те, що вже знаходиться перед тобою.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 8 — «Відповідь потрібно знайти»
+       Кролик: ТАК
+       REAL CLUE тут
+       ============================================================ -->
+  <section class="section section-8" id="s8" data-rabbit="s8">
+    <div class="section-inner">
+
+      <p class="text-normal line anim-a" style="transition-delay:0ms">
+        Можливо, відповідь не потрібно вводити.
+      </p>
+
+      <p class="text-normal line anim-b" style="transition-delay:600ms">
+        Можливо, її потрібно знайти.
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:1200ms; margin-top:0.8em;">
+        А коли знайдеш, не поспішай одразу натискати далі.
+      </p>
+
+      <p class="text-muted line anim-c" style="transition-delay:1700ms">
+        Перевір, чи справді це правильний шлях.
+      </p>
+
+    </div>
+
+    <!-- Кролик section 8 -->
+    <div class="rabbit-runner" id="rabbit-s8" aria-hidden="true">
+      <svg viewBox="0 -14 200 164" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+        <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+        <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+        <circle cx="159" cy="62" r="3.5" fill="#050505"/>
+        <circle cx="160" cy="61" r="1.2" fill="white"/>
+        <ellipse cx="100" cy="88" rx="52" ry="36" fill="white"/>
+        <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+        <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+        <ellipse cx="155" cy="124" rx="14" ry="7" transform="rotate(5 155 124)" fill="white"/>
+        <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+        <ellipse cx="60" cy="122" rx="18" ry="8" transform="rotate(5 60 122)" fill="white"/>
+      </svg>
+    </div>
+
+    <!-- REAL CLUE — кроляча нора (яскравіша, з вираженим краєм) -->
+    <div id="REAL_CLUE" aria-hidden="true" title="">
+      <svg viewBox="0 0 240 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Зовнішнє свічення землі навколо нори -->
+        <ellipse cx="120" cy="68" rx="114" ry="26" fill="rgba(255,255,255,0.035)"/>
+        <!-- Тінь від нори -->
+        <ellipse cx="120" cy="65" rx="104" ry="24" fill="rgba(0,0,0,0.85)"/>
+        <!-- Земляний насип/край нори -->
+        <ellipse cx="120" cy="50" rx="106" ry="34" fill="rgba(35,26,16,0.95)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+        <!-- Вхід у нору -->
+        <ellipse cx="120" cy="46" rx="92" ry="26" fill="#0c0805"/>
+        <!-- Глибина тунелю -->
+        <ellipse cx="120" cy="49" rx="76" ry="20" fill="#040302"/>
+        <!-- Дно нори (повний морок) -->
+        <ellipse cx="120" cy="52" rx="60" ry="15" fill="#000000"/>
+        <!-- Верхнє місячне світло на передньому краю нори -->
+        <path d="M 32 48 Q 120 74 208 48" stroke="rgba(255,255,255,0.38)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <!-- Текстура землі — штрихи та камінчики -->
+        <path d="M 22 45 Q 35 38 52 46" stroke="rgba(255,255,255,0.18)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M 188 45 Q 205 38 218 46" stroke="rgba(255,255,255,0.18)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <circle cx="48" cy="58" r="1.6" fill="rgba(255,255,255,0.2)"/>
+        <circle cx="192" cy="58" r="1.6" fill="rgba(255,255,255,0.2)"/>
+      </svg>
+    </div>
+
+    <!-- Bait deep — схожий елемент, але не той -->
+    <div class="bait-deep" id="bait-deep-8" aria-hidden="true">&#x25E6;</div>
+
+  </section>
+
+  <!-- ============================================================
+       SECTION 9 — «Якщо зрозуміла»
+       Subtle visual hint
+       ============================================================ -->
+  <section class="section section-9" id="s9">
+    <div class="section-inner">
+
+      <p class="text-normal line anim-b" style="transition-delay:0ms">
+        Якщо ти вже зрозуміла, що робити&thinsp;—
+      </p>
+
+      <p class="text-muted line anim-a" style="transition-delay:500ms">
+        продовжуй.
+      </p>
+
+      <p class="text-normal line anim-c" style="transition-delay:1000ms; margin-top:1em;">
+        Якщо ні, повернися на крок назад і подивися уважніше.
+      </p>
+
+      <p class="text-muted line anim-b" style="transition-delay:1500ms">
+        Іноді найважливіше заховане не в самому тексті,
+      </p>
+
+      <p class="text-normal line anim-d" style="transition-delay:2000ms">
+        а між рядками.
+      </p>
+
+      <!-- Subtle hint — дуже тихий, вказує назад на s8 -->
+      <span class="hint-subtle line anim-d" id="hint-s9" style="transition-delay:2800ms; font-size:0.7rem; font-family:var(--font-sans); letter-spacing:0.15em; color:var(--text-dim); text-transform:uppercase;" aria-hidden="true">
+        &uarr;
+      </span>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 10 — «Ти зробила перший крок»
+       Слід лапи знизу
+       ============================================================ -->
+  <section class="section section-10" id="s10">
+    <div class="section-inner">
+
+      <p class="text-normal line anim-a" style="transition-delay:0ms">
+        Ти вже зробила перший крок.
+      </p>
+
+      <p class="text-muted line anim-b" style="transition-delay:700ms">
+        Питання тільки в тому,
+      </p>
+
+      <p class="text-normal line anim-d" style="transition-delay:1200ms">
+        чи помітила ти, куди саме він тебе привів.
+      </p>
+
+      <p class="text-accent line anim-d" style="transition-delay:2000ms; font-size:1.8rem;">
+        🐇
+      </p>
+
+    </div>
+
+    <!-- Нора-натяк (section 10) — декоративний, нагадує про нору з section 8 -->
+    <div class="burrow-echo" id="burrow-echo" aria-hidden="true">
+      <svg viewBox="0 0 240 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="120" cy="68" rx="108" ry="22" fill="rgba(0,0,0,0.4)"/>
+        <ellipse cx="120" cy="52" rx="110" ry="35" fill="rgba(22,15,9,0.85)"/>
+        <ellipse cx="120" cy="48" rx="98" ry="29" fill="rgba(8,5,3,1)"/>
+        <ellipse cx="120" cy="52" rx="84" ry="23" fill="#020202"/>
+        <ellipse cx="120" cy="55" rx="68" ry="17" fill="#010101"/>
+        <ellipse cx="120" cy="19" rx="98" ry="11" fill="rgba(255,255,255,0.018)"/>
+      </svg>
+    </div>
+
+  </section>
+
+  <!-- ============================================================
+       DISCOVERY OVERLAY
+       ============================================================ -->
+  <div class="discovery-overlay" id="discoveryOverlay" aria-modal="true" role="dialog">
+    <p class="discovery-line1" id="discoveryLine1">Ти знайшла двері.</p>
+    <p class="discovery-line2" id="discoveryLine2" tabindex="0" role="button" aria-label="Відкрити двері">Відкривай.</p>
+  </div>
+
+  <script>
+    /* ============================================================
+       CONFIG
+       ============================================================ */
+    const CONFIG = {
+      NEXT_LEVEL_URL: '/echo/meridian',   // ← легко змінити
+
+      // Затримки кролика після входу в секцію (ms)
+      RABBIT_DELAY: {
+        s1: 1200,
+        s3: 800,
+        s5: 2000,
+        s8: 600,
+      },
+
+      // Discovery sequence тайминги
+      DISCOVERY: {
+        overlayFadeIn:  600,
+        line1Delay:     800,
+        line2Delay:     2600,
+      }
+    };
+
+    /* ============================================================
+       SCROLL OBSERVER — text animation
+       Спостерігає за .section і ревілить дочірні .line
+       ============================================================ */
+    const revealedSections = new Set();
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !revealedSections.has(entry.target.id)) {
+          revealedSections.add(entry.target.id);
+          revealLines(entry.target);
+          checkRabbit(entry.target);
+          checkBurrowEcho(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -60px 0px'
+    });
+
+    document.querySelectorAll('.section').forEach(s => sectionObserver.observe(s));
+
+    function revealLines(section) {
+      const lines = section.querySelectorAll('.line');
+      lines.forEach(line => {
+        // Затримка вже задана через inline style transition-delay
+        // Просто додаємо клас revealed
+        requestAnimationFrame(() => {
+          line.classList.add('revealed');
+        });
+      });
+    }
+
+    /* ============================================================
+       RABBIT — запуск анімації
+       ============================================================ */
+    const rabbitRan = new Set();
+
+    function checkRabbit(section) {
+      const rabbitId = section.dataset.rabbit;
+      if (!rabbitId || rabbitRan.has(rabbitId)) return;
+      rabbitRan.add(rabbitId);
+
+      const delay = CONFIG.RABBIT_DELAY[rabbitId] || 800;
+      const rabbit = document.getElementById('rabbit-' + rabbitId);
+      if (!rabbit) return;
+
+      setTimeout(() => {
+        rabbit.classList.add('run');
+
+        // Після того як кролик забіг в нору — нора "дихає"
+        if (rabbitId === 's8') {
+          setTimeout(() => {
+            const burrow = document.getElementById('REAL_CLUE');
+            if (burrow) burrow.classList.add('rabbit-entered');
+          }, 4200); // тривалість runIntoBurrow
+        }
+      }, delay);
+    }
+
+    /* ============================================================
+       BURROW ECHO — section 10
+       ============================================================ */
+    function checkBurrowEcho(section) {
+      if (section.id === 's10') {
+        setTimeout(() => {
+          const echo = document.getElementById('burrow-echo');
+          if (echo) echo.style.opacity = '0.28';
+        }, 2400);
+      }
+    }
+
+    /* ============================================================
+       BAIT INTERACTIONS
+       ============================================================ */
+
+    // Bait dot section 4 — легке мерехтіння
+    const baitDot4 = document.getElementById('bait-dot-4');
+    if (baitDot4) {
+      baitDot4.addEventListener('click', () => {
+        baitDot4.style.transition = 'background 80ms ease';
+        baitDot4.style.background = 'rgba(255,255,255,0.55)';
+        setTimeout(() => {
+          baitDot4.style.transition = 'background 600ms ease';
+          baitDot4.style.background = 'rgba(255,255,255,0.18)';
+        }, 80);
+      });
+    }
+
+    // Bait deep section 8 — мерехтіння і зникнення
+    const baitDeep8 = document.getElementById('bait-deep-8');
+    if (baitDeep8) {
+      baitDeep8.addEventListener('click', () => {
+        if (baitDeep8.classList.contains('flicker')) return;
+        baitDeep8.classList.add('flicker');
+        setTimeout(() => {
+          baitDeep8.style.display = 'none';
+        }, 800);
+      });
+    }
+
+    // Bait line section 4 — нічого (hover вже є в CSS)
+    // Bait symbol section 3 — нічого
+    // Bait space section 2 — нічого
+
+    /* ============================================================
+       REAL CLUE — discovery sequence
+       ============================================================ */
+    const realClue       = document.getElementById('REAL_CLUE');
+    const discoveryOverlay = document.getElementById('discoveryOverlay');
+    const discoveryLine1   = document.getElementById('discoveryLine1');
+    const discoveryLine2   = document.getElementById('discoveryLine2');
+
+    let discoveryTriggered = false;
+
+    function triggerDiscovery() {
+      if (discoveryTriggered) return;
+      discoveryTriggered = true;
+
+      // 1. Fade in overlay
+      discoveryOverlay.classList.add('active');
+
+      // 2. Line 1
+      setTimeout(() => {
+        discoveryLine1.classList.add('show');
+      }, CONFIG.DISCOVERY.overlayFadeIn + CONFIG.DISCOVERY.line1Delay);
+
+      // 3. Line 2 (клікабельна)
+      setTimeout(() => {
+        discoveryLine2.classList.add('show');
+      }, CONFIG.DISCOVERY.overlayFadeIn + CONFIG.DISCOVERY.line2Delay);
+    }
+
+    if (realClue) {
+      realClue.addEventListener('click', triggerDiscovery);
+      realClue.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') triggerDiscovery();
+      });
+    }
+
+    // Перехід на Level 01
+    function goToNextLevel() {
+      // Короткий fade overlay до повністю чорного
+      discoveryOverlay.style.background = '#000';
+      setTimeout(() => {
+        window.location.href = CONFIG.NEXT_LEVEL_URL;
+      }, 600);
+    }
+
+    discoveryLine2.addEventListener('click', goToNextLevel);
+    discoveryLine2.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') goToNextLevel();
+    });
+
+  </script>
+
+</body>
+</html>

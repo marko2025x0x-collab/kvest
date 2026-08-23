@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       THEME & VARIABLES
+       ============================================================ */
+    :root {
+      --bg:          #050505;
+      --text:        #ededeb;
+      --text-muted:  #888880;
+      --text-dim:    #4a4a44;
+      --border:      rgba(255, 255, 255, 0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       620px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.5vw, 1.25rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(4rem, 10vw, 8rem) clamp(1.5rem, 6vw, 2.5rem) 10rem;
+      position: relative;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .container.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .screen-block {
+      margin-bottom: clamp(3.5rem, 8vw, 6rem);
+    }
+
+    p {
+      margin-bottom: 1.4em;
+      color: var(--text);
+    }
+
+    p.muted {
+      color: var(--text-muted);
+    }
+
+    p.dim {
+      color: var(--text-dim);
+      font-size: 0.9em;
+    }
+
+    /* Number sequence display */
+    .sequence-display {
+      font-family: var(--font-sans);
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      letter-spacing: 0.15em;
+      color: #ffffff;
+      margin: 2rem 0;
+      padding: 1.2rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    /* Input form */
+    .input-section {
+      margin-top: 3rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 2px;
+      padding: 0.9rem 1.2rem;
+      font-family: var(--font-sans);
+      font-size: 1.1rem;
+      color: #ffffff;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .input-field::placeholder {
+      color: rgba(255, 255, 255, 0.2);
+      text-transform: none;
+      letter-spacing: normal;
+      font-family: var(--font-serif);
+      font-style: italic;
+    }
+
+    .input-field:focus {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.06);
+    }
+
+    .submit-btn {
+      align-self: flex-start;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 2px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.75rem 2rem;
+      cursor: pointer;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Feedback messages */
+    .feedback-area {
+      min-height: 70px;
+      margin-top: 1.8rem;
+    }
+
+    .feedback-line {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .feedback-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-line.correct {
+      color: #ffffff;
+    }
+
+    .feedback-line.error {
+      color: var(--text-muted);
+    }
+
+    /* Transition elements */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .runner-rabbit {
+      position: fixed;
+      bottom: 25%;
+      left: -80px;
+      width: 60px;
+      height: 48px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100000;
+    }
+
+    .runner-rabbit svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+    }
+
+    .trail-paw {
+      position: fixed;
+      bottom: 23%;
+      width: 18px;
+      height: 18px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99998;
+      transition: opacity 0.4s ease;
+    }
+
+    .trail-paw svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen transition overlay -->
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <!-- Reusable SVG symbol template -->
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <!-- Animated runner elements -->
+  <div class="runner-rabbit" id="runRabbit" aria-hidden="true">
+    <svg><use href="#rabbit-symbol"/></svg>
+  </div>
+  <div class="trail-paw" style="left: 30%;" id="tp1"><svg><use href="#paw-symbol"/></svg></div>
+  <div class="trail-paw" style="left: 55%;" id="tp2"><svg><use href="#paw-symbol"/></svg></div>
+  <div class="trail-paw" style="left: 80%;" id="tp3"><svg><use href="#paw-symbol"/></svg></div>
+
+  <main class="container" id="mainContainer">
+
+    <section class="screen-block">
+      <p>Повернення зараховано.</p>
+      <p class="muted">Перший фрагмент знайдено.</p>
+      <p class="muted">Але знайдене ще не є відповіддю.</p>
+    </section>
+
+    <section class="screen-block">
+      <div class="sequence-display" id="sequenceDisplay">15 — 21 — 19 — 16 — 11 — 15</div>
+      <p class="muted">Послідовність чисел.</p>
+      <p class="muted">Один алфавіт.</p>
+      <p class="dim">Жодної випадковості.</p>
+    </section>
+
+    <section class="input-section">
+      <p>Можливо, цього достатньо.</p>
+      <form class="form-group" id="answerForm" onsubmit="return false;">
+        <input 
+          type="text" 
+          class="input-field" 
+          id="answerInput" 
+          autocomplete="off" 
+          spellcheck="false" 
+          placeholder="Введи знайдене слово"
+          aria-label="Введи знайдене слово"
+        />
+        <button type="submit" class="submit-btn" id="submitBtn">перевірити</button>
+      </form>
+
+      <div class="feedback-area" aria-live="polite">
+        <p class="feedback-line" id="fbLine1"></p>
+        <p class="feedback-line muted" id="fbLine2"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function getEcho17Config() {
+        let seq = '15 — 21 — 19 — 16 — 11 — 15';
+        let word = 'КРОЛИК';
+        let route = '/trace/horizon';
+        try {
+          const s = localStorage.getItem('arg_cfg_echo17_seq');
+          if (s && s.trim()) seq = s.trim();
+          const w = localStorage.getItem('arg_cfg_echo17_word');
+          if (w && w.trim()) word = w.trim().toUpperCase();
+          const r = localStorage.getItem('arg_cfg_echo17_next_route');
+          if (r && r.trim()) route = r.trim();
+        } catch (e) {}
+        return { seq, word, route };
+      }
+
+      const conf = getEcho17Config();
+      const sequenceDisplay = document.getElementById('sequenceDisplay');
+      if (sequenceDisplay) sequenceDisplay.textContent = conf.seq;
+
+      const VALID_WORDS = [conf.word, 'КРОЛИК', 'УДАЧА', 'ТІНЬ', 'ТИНЬ', 'СЛІД', 'ТИША', 'ГИП'];
+
+      const form = document.getElementById('answerForm');
+      const input = document.getElementById('answerInput');
+      const submitBtn = document.getElementById('submitBtn');
+      const fbLine1 = document.getElementById('fbLine1');
+      const fbLine2 = document.getElementById('fbLine2');
+      const container = document.getElementById('mainContainer');
+      const overlay = document.getElementById('transOverlay');
+      const rabbit = document.getElementById('runRabbit');
+      const tp1 = document.getElementById('tp1');
+      const tp2 = document.getElementById('tp2');
+      const tp3 = document.getElementById('tp3');
+
+      let isTransitioning = false;
+
+      function checkAnswer() {
+        if (isTransitioning) return;
+
+        const val = (input.value || '').trim().toUpperCase();
+        if (!val) return;
+
+        // Reset feedback
+        fbLine1.className = 'feedback-line';
+        fbLine2.className = 'feedback-line muted';
+        fbLine1.textContent = '';
+        fbLine2.textContent = '';
+
+        const latestConf = getEcho17Config();
+        const validList = [latestConf.word, 'КРОЛИК', 'УДАЧА', 'ТІНЬ', 'ТИНЬ', 'СЛІД', 'ТИША', 'ГИП'];
+
+        if (validList.includes(val)) {
+          // Correct
+          isTransitioning = true;
+          input.disabled = true;
+          submitBtn.disabled = true;
+
+          fbLine1.textContent = 'Правильно.';
+          fbLine1.classList.add('correct', 'visible');
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Доступ відкрито.';
+            fbLine2.classList.add('visible');
+          }, 800);
+
+          // Save progress
+          try {
+            localStorage.setItem('quest_frag_17_done', 'completed');
+            localStorage.setItem('quest_progress_level_01', 'completed');
+          } catch (e) {}
+
+          // Transition sequence
+          setTimeout(() => {
+            if (container) container.classList.add('fading-out');
+
+            if (rabbit) {
+              rabbit.style.opacity = '1';
+              rabbit.style.transition = 'transform 1.8s cubic-bezier(0.3, 0.8, 0.4, 1)';
+              rabbit.style.transform = 'translateX(calc(100vw + 120px))';
+            }
+
+            setTimeout(() => { if (tp1) tp1.style.opacity = '0.35'; }, 400);
+            setTimeout(() => { if (tp2) tp2.style.opacity = '0.30'; }, 700);
+            setTimeout(() => { if (tp3) tp3.style.opacity = '0.25'; }, 1000);
+
+            setTimeout(() => {
+              if (overlay) overlay.classList.add('active');
+            }, 1200);
+
+            setTimeout(() => {
+              if (tp1) tp1.style.opacity = '0';
+              if (tp2) tp2.style.opacity = '0';
+              if (tp3) tp3.style.opacity = '0';
+            }, 1800);
+
+            setTimeout(() => {
+              window.location.href = latestConf.route || '/trace/horizon';
+            }, 2400);
+
+          }, 2000);
+
+        } else {
+          // Incorrect
+          fbLine1.textContent = 'Ні.';
+          fbLine1.classList.add('error', 'visible');
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Спроба була непоганою.';
+            fbLine2.classList.add('visible');
+          }, 800);
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        checkAnswer();
+      });
+
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>

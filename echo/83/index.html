@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:          #050505;
+      --text:        #ededeb;
+      --text-muted:  #888880;
+      --text-dim:    #4a4a44;
+      --border:      rgba(255, 255, 255, 0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       680px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; color-scheme: dark; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.6vw, 1.25rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection { background: rgba(255, 255, 255, 0.15); color: #fff; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(4.5rem, 11vw, 8.5rem) clamp(1.5rem, 6vw, 2.5rem) 10rem;
+      position: relative;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .container.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .screen-block {
+      margin-bottom: clamp(3.5rem, 9vw, 6rem);
+      position: relative;
+    }
+
+    p { margin-bottom: 1.4em; color: var(--text); }
+    p.muted { color: var(--text-muted); }
+    p.dim { color: var(--text-dim); font-size: 0.9em; }
+
+    .locked-view {
+      display: none;
+      min-height: 70vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .locked-view.active { display: flex; }
+
+    .rabbit-ghost {
+      width: 42px;
+      height: 34px;
+      opacity: 0.15;
+      margin-top: 2rem;
+    }
+
+    .rabbit-ghost svg { width: 100%; height: 100%; fill: #fff; }
+
+    .unlocked-view { display: none; }
+    .unlocked-view.active { display: block; }
+
+    .person-card {
+      margin: 3.5rem 0 2.5rem;
+      padding: 2.2rem 1.8rem;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .person-glyph {
+      font-size: 2rem;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 1rem;
+    }
+
+    .question-text {
+      font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+      color: #ffffff;
+      line-height: 1.6;
+    }
+
+    /* Input Section */
+    .input-section {
+      margin-top: 4.5rem;
+      text-align: center;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      margin: 2rem 0;
+    }
+
+    .input-field {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      padding: 0.95rem 1.4rem;
+      font-family: var(--font-sans);
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      text-align: center;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      border-color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    .submit-btn {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.85rem 2.4rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .feedback-area {
+      min-height: 4.5em;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .feedback-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .feedback-line.visible { opacity: 1; transform: translateY(0); }
+    .feedback-line.correct { color: #ffffff; }
+    .feedback-line.error { color: var(--text-muted); }
+
+    .paw-unlock-btn {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      margin: 1.5rem auto 0;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.3s ease;
+    }
+
+    .paw-unlock-btn svg { width: 100%; height: 100%; fill: rgba(255, 255, 255, 0.75); }
+    .paw-unlock-btn.visible {
+      opacity: 0.85;
+      pointer-events: auto;
+      animation: pawPulse 2.4s ease-in-out infinite;
+    }
+
+    .paw-unlock-btn:hover { opacity: 1 !important; transform: scale(1.25) !important; }
+    .paw-unlock-btn:hover svg { fill: #ffffff; }
+
+    @keyframes pawPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50%       { transform: scale(1.15); opacity: 1; }
+    }
+
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .transition-overlay.active { opacity: 1; pointer-events: auto; }
+
+    .runner-rabbit {
+      position: fixed;
+      bottom: 25%;
+      left: -80px;
+      width: 60px;
+      height: 48px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100000;
+    }
+
+    .runner-rabbit svg { width: 100%; height: 100%; fill: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <div class="runner-rabbit" id="runRabbit" aria-hidden="true">
+    <svg><use href="#rabbit-symbol"/></svg>
+  </div>
+
+  <main class="container" id="mainContainer">
+
+    <!-- LOCKED STATE -->
+    <div class="locked-view" id="lockedView">
+      <p class="muted">Тут поки що нічого немає.</p>
+      <div class="rabbit-ghost">
+        <svg><use href="#rabbit-symbol"/></svg>
+      </div>
+    </div>
+
+    <!-- UNLOCKED VIEW -->
+    <div class="unlocked-view" id="unlockedView">
+
+      <section class="screen-block">
+        <p>Тепер потрібна людина.</p>
+        <p class="muted">Не сайт.</p>
+        <p class="muted">Не кролик.</p>
+        <p>Людина.</p>
+      </section>
+
+      <section class="screen-block">
+        <p class="muted">Знайди того, хто вже знає відповідь.</p>
+      </section>
+
+      <!-- Person Question Card -->
+      <section class="person-card">
+        <div class="person-glyph">👤</div>
+        <div class="question-text" id="personQuestion">Ти пам'ятаєш, де ми це бачили?</div>
+      </section>
+
+      <!-- Input Section -->
+      <section class="input-section">
+        <form class="form-group" id="socialForm" onsubmit="return false;">
+          <input 
+            type="text" 
+            class="input-field" 
+            id="socialInput" 
+            autocomplete="off" 
+            spellcheck="false" 
+            placeholder="Що тобі сказали?"
+            aria-label="Що тобі сказали?"
+          />
+          <button type="submit" class="submit-btn" id="submitBtn">перевірити</button>
+        </form>
+
+        <div class="feedback-area" aria-live="polite">
+          <p class="feedback-line" id="fbLine1"></p>
+          <p class="feedback-line muted" id="fbLine2"></p>
+          <div class="paw-unlock-btn" id="pawBtn" role="button" tabindex="0" aria-label="Слід лапи">
+            <svg><use href="#paw-symbol"/></svg>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Anti-skip validation */
+      const isLevel5Completed = 
+        localStorage.getItem('quest_time_done') === 'completed' ||
+        localStorage.getItem('quest_progress_level_05') === 'completed' ||
+        sessionStorage.getItem('arg_admin_auth') === 'valid_session';
+
+      const lockedView = document.getElementById('lockedView');
+      const unlockedView = document.getElementById('unlockedView');
+
+      if (!isLevel5Completed) {
+        lockedView.classList.add('active');
+        return;
+      }
+
+      unlockedView.classList.add('active');
+
+      /* ============================================================
+         DYNAMIC ADMIN CONFIG LOADER
+         ============================================================ */
+      const personQuestion = document.getElementById('personQuestion');
+
+      function getSocialConfig() {
+        let question = "Ти пам'ятаєш, де ми це бачили?";
+        let acceptedAnswers = [
+          'ТАМ, ДЕ ПОЧАЛОСЯ',
+          'ТАМ ДЕ ПОЧАЛОСЯ',
+          'ТАМ ДЕ ВСЕ ПОЧАЛОСЯ',
+          'ПОЧАТОК'
+        ];
+
+        try {
+          const q = localStorage.getItem('arg_cfg_social_question');
+          if (q && q.trim()) question = q.trim();
+
+          const ans = localStorage.getItem('arg_cfg_social_answers');
+          if (ans) {
+            const parsed = JSON.parse(ans);
+            if (Array.isArray(parsed) && parsed.length > 0) acceptedAnswers = parsed.map(s => s.trim().toUpperCase());
+          }
+        } catch (e) {}
+
+        return { question, acceptedAnswers };
+      }
+
+      const config = getSocialConfig();
+      if (personQuestion) personQuestion.textContent = config.question;
+
+      /* ============================================================
+         INPUT & SUCCESS SEQUENCE (leads to second physical QR search)
+         ============================================================ */
+      const form = document.getElementById('socialForm');
+      const input = document.getElementById('socialInput');
+      const fbLine1 = document.getElementById('fbLine1');
+      const fbLine2 = document.getElementById('fbLine2');
+      const pawBtn = document.getElementById('pawBtn');
+      const rabbit = document.getElementById('runRabbit');
+
+      let isEvaluating = false;
+
+      function clearFeedback() {
+        fbLine1.className = 'feedback-line';
+        fbLine1.textContent = '';
+        fbLine2.className = 'feedback-line muted';
+        fbLine2.textContent = '';
+        pawBtn.classList.remove('visible');
+      }
+
+      function normalize(str) {
+        return (str || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+          .replace(/\s+/g, " ");
+      }
+
+      form.addEventListener('submit', () => {
+        if (isEvaluating) return;
+        const rawEntered = (input.value || '').trim();
+        if (!rawEntered) return;
+
+        const normalizedEntered = normalize(rawEntered);
+        isEvaluating = true;
+        clearFeedback();
+
+        const latestConfig = getSocialConfig();
+        const validNormalized = latestConfig.acceptedAnswers.map(normalize);
+
+        if (validNormalized.includes(normalizedEntered)) {
+          // Success sequence
+          setTimeout(() => {
+            fbLine1.textContent = 'Тепер усе стає трохи зрозумілішим.';
+            fbLine1.className = 'feedback-line correct visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Подивись туди, куди тобі щойно сказали.';
+            fbLine2.className = 'feedback-line visible';
+            pawBtn.classList.add('visible');
+
+            if (rabbit) {
+              rabbit.style.opacity = '1';
+              rabbit.style.transition = 'transform 2s cubic-bezier(0.3, 0.8, 0.4, 1)';
+              rabbit.style.transform = 'translateX(calc(100vw + 120px))';
+            }
+
+            localStorage.setItem('quest_social_done', 'completed');
+            localStorage.setItem('quest_progress_level_06', 'completed');
+          }, 1400);
+
+        } else {
+          setTimeout(() => {
+            fbLine1.textContent = 'Схоже, це була не та відповідь.';
+            fbLine1.className = 'feedback-line error visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Спробуй ще раз.';
+            fbLine2.className = 'feedback-line muted visible';
+            isEvaluating = false;
+          }, 1400);
+        }
+      });
+
+      let pawClickCount = 0;
+      pawBtn.addEventListener('click', () => {
+        pawClickCount++;
+        if (pawClickCount >= 2 || confirm('Продовжити шлях далі?')) {
+          const container = document.getElementById('mainContainer');
+          const overlay = document.getElementById('transOverlay');
+          if (container) container.classList.add('fading-out');
+          if (overlay) overlay.classList.add('active');
+
+          setTimeout(() => {
+            window.location.href = '/trace/29';
+          }, 1200);
+        }
+      });
+
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>

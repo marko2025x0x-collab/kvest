@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #050505;
+      --text: #ededeb;
+      --text-muted: #888880;
+      --font-serif: 'EB Garamond', Georgia, serif;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .msg-title {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      color: #ffffff;
+      margin-bottom: 0.8rem;
+    }
+    .msg-sub {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+    .loading-pulse {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.6); opacity: 0.3; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="statusContainer">
+    <div class="loading-pulse"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Parse token from query (?token=...) or path (/qr/:token)
+      const urlParams = new URLSearchParams(window.location.search);
+      let token = urlParams.get('token');
+      if (!token) {
+        const parts = window.location.pathname.split('/qr/');
+        if (parts[1]) token = parts[1].replace(/\/$/, '');
+      }
+
+      const container = document.getElementById('statusContainer');
+
+      // Default built-in token registry
+      const DEFAULT_QRS = [
+        {
+          token: '7f9c4b2a8e1d3f509c7a2b4e6d8f01a3',
+          destination: '/echo/83',
+          status: 'ACTIVE'
+        },
+        {
+          token: '3c8e1a5f9b2d704e6a8f1c3d5b7e902a',
+          destination: '/trace/29',
+          status: 'ACTIVE'
+        }
+      ];
+
+      function resolveToken() {
+        if (!token) {
+          showError('Цей слід зник.', 'Такого шляху не існує.');
+          return;
+        }
+
+        // 1. Try local storage dynamic QRs registry
+        let qrs = DEFAULT_QRS;
+        try {
+          const saved = localStorage.getItem('arg_dynamic_qrs');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) qrs = parsed;
+          }
+        } catch (e) {}
+
+        const match = qrs.find(q => q.token === token);
+
+        if (!match) {
+          // Check if token was in history of any QR (deactivated)
+          const isDeactivated = qrs.some(q => q.history && q.history.some(h => h.token === token));
+          if (isDeactivated) {
+            showError('Цей слід уже згас.', 'Цей QR-код більше не активний.');
+          } else {
+            showError('Цей слід зник.', 'Такого шляху не існує.');
+          }
+          return;
+        }
+
+        if (match.status !== 'ACTIVE') {
+          showError('Цей слід уже згас.', 'Цей QR-код більше не активний.');
+          return;
+        }
+
+        // Active -> Redirect smoothly
+        window.location.replace(match.destination || '/');
+      }
+
+      function showError(title, subtitle) {
+        container.innerHTML = `
+          <div class="msg-title">${title}</div>
+          <div class="msg-sub">${subtitle}</div>
+        `;
+      }
+
+      setTimeout(resolveToken, 300);
+    })();
+  </script>
+</body>
+</html>

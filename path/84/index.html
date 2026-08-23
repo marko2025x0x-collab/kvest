@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       THEME & VARIABLES
+       ============================================================ */
+    :root {
+      --bg:          #050505;
+      --text:        #ededeb;
+      --text-muted:  #888880;
+      --text-dim:    #4a4a44;
+      --border:      rgba(255, 255, 255, 0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       680px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.6vw, 1.25rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(4.5rem, 11vw, 8.5rem) clamp(1.5rem, 6vw, 2.5rem) 10rem;
+      position: relative;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .container.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .screen-block {
+      margin-bottom: clamp(3.5rem, 9vw, 6rem);
+      position: relative;
+    }
+
+    p {
+      margin-bottom: 1.4em;
+      color: var(--text);
+    }
+
+    p.muted {
+      color: var(--text-muted);
+    }
+
+    p.dim {
+      color: var(--text-dim);
+      font-size: 0.9em;
+    }
+
+    /* Locked state */
+    .locked-view {
+      display: none;
+      min-height: 70vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .locked-view.active {
+      display: flex;
+    }
+
+    .rabbit-ghost {
+      width: 42px;
+      height: 34px;
+      opacity: 0.15;
+      margin-top: 2rem;
+    }
+
+    .rabbit-ghost svg {
+      width: 100%;
+      height: 100%;
+      fill: #fff;
+    }
+
+    /* Unlocked view */
+    .unlocked-view {
+      display: none;
+    }
+
+    .unlocked-view.active {
+      display: block;
+    }
+
+    /* Minimalist Audio Player */
+    .audio-player-card {
+      margin: 3.5rem 0 2.5rem;
+      padding: 2.5rem 1.5rem;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      text-align: center;
+      user-select: none;
+    }
+
+    .audio-disc-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+      font-size: 1.5rem;
+      transition: all 0.3s ease;
+      touch-action: manipulation;
+    }
+
+    .audio-disc-icon:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: scale(1.06);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    .audio-disc-icon:active {
+      transform: scale(0.96);
+    }
+
+    .audio-disc-icon.playing {
+      border-color: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+      animation: audioPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes audioPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.1); }
+      50%       { box-shadow: 0 0 25px rgba(255, 255, 255, 0.3); }
+    }
+
+    .audio-time-display {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+    }
+
+    /* Subtle Audio Hint (reveals gradually after replays/time) */
+    .audio-hint-box {
+      margin-top: 1.5rem;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 1s ease, max-height 1s ease;
+      text-align: center;
+    }
+
+    .audio-hint-box.show {
+      opacity: 1;
+      max-height: 120px;
+    }
+
+    /* Numeric Sequence Input Slots */
+    .sequence-section {
+      margin-top: 4rem;
+      text-align: center;
+    }
+
+    .num-slots-container {
+      display: flex;
+      justify-content: center;
+      gap: clamp(0.8rem, 3vw, 1.4rem);
+      margin: 2rem 0;
+    }
+
+    .num-slot-input {
+      width: clamp(54px, 15vw, 68px);
+      height: clamp(58px, 16vw, 74px);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: clamp(1.4rem, 4vw, 1.8rem);
+      font-weight: 500;
+      color: #ffffff;
+      text-align: center;
+      outline: none;
+      transition: all 0.3s ease;
+      -moz-appearance: textfield;
+    }
+
+    .num-slot-input::-webkit-outer-spin-button,
+    .num-slot-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .num-slot-input:focus {
+      border-color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
+    }
+
+    .submit-btn {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.85rem 2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Feedback messages */
+    .feedback-area {
+      min-height: 4.5em;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .feedback-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .feedback-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-line.correct {
+      color: #ffffff;
+    }
+
+    .feedback-line.error {
+      color: var(--text-muted);
+    }
+
+    /* Paw button for progression */
+    .paw-unlock-btn {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      margin: 1.5rem auto 0;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.3s ease;
+    }
+
+    .paw-unlock-btn svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.7);
+    }
+
+    .paw-unlock-btn.visible {
+      opacity: 0.85;
+      pointer-events: auto;
+      animation: pawPulse 2.4s ease-in-out infinite;
+    }
+
+    .paw-unlock-btn:hover {
+      opacity: 1 !important;
+      transform: scale(1.25) !important;
+    }
+
+    .paw-unlock-btn:hover svg {
+      fill: #ffffff;
+    }
+
+    @keyframes pawPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50%       { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Screen Transition Overlay */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .runner-rabbit {
+      position: fixed;
+      bottom: 25%;
+      left: -80px;
+      width: 60px;
+      height: 48px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100000;
+    }
+
+    .runner-rabbit svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen transition overlay -->
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <!-- Reusable SVG symbol template -->
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <div class="runner-rabbit" id="runRabbit" aria-hidden="true">
+    <svg><use href="#rabbit-symbol"/></svg>
+  </div>
+
+  <main class="container" id="mainContainer">
+
+    <!-- LOCKED STATE -->
+    <div class="locked-view" id="lockedView">
+      <p class="muted">Тут поки що нічого немає.</p>
+      <div class="rabbit-ghost">
+        <svg><use href="#rabbit-symbol"/></svg>
+      </div>
+    </div>
+
+    <!-- UNLOCKED AUDIO STAGE -->
+    <div class="unlocked-view" id="unlockedView">
+
+      <section class="screen-block">
+        <p>Тиша теж може щось сказати.</p>
+        <p class="muted">Особливо коли її слухають уважно.</p>
+      </section>
+
+      <section class="screen-block">
+        <p class="muted">Не все потрібно читати.</p>
+        <p>Деякі речі потрібно почути.</p>
+      </section>
+
+      <!-- Minimalist Audio Player Card -->
+      <section class="audio-player-card">
+        <div class="audio-disc-icon" id="playBtn" role="button" tabindex="0" aria-label="Play / Pause">
+          <span id="playIcon">▶</span>
+        </div>
+        <div class="audio-time-display" id="timeDisplay">00:00</div>
+        <audio id="audioEl" preload="auto"></audio>
+
+        <div class="audio-hint-box" id="audioHintBox">
+          <p class="muted" style="font-size: 0.95rem;">Якщо почув — не означає, що зрозумів.</p>
+          <p class="dim" style="margin-top: 0.4rem;">Деякі речі повторюються.</p>
+        </div>
+      </section>
+
+      <!-- Numeric Sequence Input Section -->
+      <section class="sequence-section">
+        <p class="muted" style="margin-bottom: 0.5rem;">Послідовність</p>
+        <form id="sequenceForm" onsubmit="return false;">
+          <div class="num-slots-container" id="slotsContainer">
+            <!-- Dynamic number inputs (default 3) -->
+          </div>
+          <button type="submit" class="submit-btn" id="checkSeqBtn">перевірити</button>
+        </form>
+
+        <div class="feedback-area" aria-live="polite">
+          <p class="feedback-line" id="fbLine1"></p>
+          <p class="feedback-line muted" id="fbLine2"></p>
+          <div class="paw-unlock-btn" id="pawBtn" role="button" tabindex="0" aria-label="Слід лапи">
+            <svg><use href="#paw-symbol"/></svg>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TARGET_NEXT_URL = '/echo/38';
+
+      /* Anti-skip validation */
+      const isLevel2Completed = 
+        localStorage.getItem('quest_frag_27_done') === 'completed' || 
+        localStorage.getItem('quest_progress_level_02') === 'completed' ||
+        sessionStorage.getItem('arg_admin_auth') === 'valid_session';
+
+      const lockedView = document.getElementById('lockedView');
+      const unlockedView = document.getElementById('unlockedView');
+
+      if (!isLevel2Completed) {
+        lockedView.classList.add('active');
+        return;
+      }
+
+      unlockedView.classList.add('active');
+
+      /* ============================================================
+         INDEXED DB & AUDIO ASSET LOADER
+         ============================================================ */
+      const DB_NAME = 'ARG_Admin_Storage';
+      const audioEl = document.getElementById('audioEl');
+      const playBtn = document.getElementById('playBtn');
+      const playIcon = document.getElementById('playIcon');
+      const timeDisplay = document.getElementById('timeDisplay');
+      const audioHintBox = document.getElementById('audioHintBox');
+
+      let playCount = 0;
+      let isPlaying = false;
+
+      // Atmospheric fallback sound (ambient low tone pulses sequence 3 - 1 - 2)
+      // High-quality embedded base64 wav asset
+      const DEFAULT_AUDIO_ASSET = ''; // Admin will upload real file
+
+      async function loadActiveAudio() {
+        return new Promise((resolve) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('media')) {
+              resolve(null);
+              return;
+            }
+            const tx = db.transaction('media', 'readonly');
+            // Try active_audio key or first audio
+            const getReq = tx.objectStore('media').get('active_audio');
+            getReq.onsuccess = () => {
+              if (getReq.result && getReq.result.dataUrl) {
+                resolve(getReq.result.dataUrl);
+              } else {
+                resolve(null);
+              }
+            };
+            getReq.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      async function initAudio() {
+        const audioSrc = await loadActiveAudio();
+        if (audioSrc) {
+          audioEl.src = audioSrc;
+        }
+      }
+
+      initAudio();
+
+      function formatTime(seconds) {
+        if (!seconds || isNaN(seconds)) return '00:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+      }
+
+      playBtn.addEventListener('click', () => {
+        if (!audioEl.src) {
+          // If no custom audio uploaded yet, play synthetic subtle sequence for testing
+          playFallbackAtmosphere();
+          return;
+        }
+
+        if (isPlaying) {
+          audioEl.pause();
+          isPlaying = false;
+          playIcon.textContent = '▶';
+          playBtn.classList.remove('playing');
+        } else {
+          audioEl.currentTime = 0;
+          audioEl.play().then(() => {
+            isPlaying = true;
+            playIcon.textContent = '❚❚';
+            playBtn.classList.add('playing');
+            playCount++;
+            if (playCount >= 2) {
+              setTimeout(() => {
+                if (audioHintBox) audioHintBox.classList.add('show');
+              }, 4000);
+            }
+          }).catch(e => console.error(e));
+        }
+      });
+
+      audioEl.addEventListener('timeupdate', () => {
+        timeDisplay.textContent = formatTime(audioEl.currentTime);
+      });
+
+      audioEl.addEventListener('ended', () => {
+        isPlaying = false;
+        playIcon.textContent = '▶';
+        playBtn.classList.remove('playing');
+        timeDisplay.textContent = formatTime(audioEl.duration || 0);
+      });
+
+      // Synthetic atmospheric audio fallback if none uploaded in admin yet
+      function playFallbackAtmosphere() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          isPlaying = true;
+          playIcon.textContent = '❚❚';
+          playBtn.classList.add('playing');
+          playCount++;
+
+          const now = ctx.currentTime;
+          // Subtly play sequence 3 short pulses, pause, 1 pulse, pause, 2 pulses
+          const scheduleBeep = (time, duration) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(432, time);
+            gain.gain.setValueAtTime(0, time);
+            gain.gain.linearRampToValueAtTime(0.08, time + 0.05);
+            gain.gain.linearRampToValueAtTime(0, time + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(time);
+            osc.stop(time + duration);
+          };
+
+          // 3 pulses
+          scheduleBeep(now + 0.5, 0.25);
+          scheduleBeep(now + 1.2, 0.25);
+          scheduleBeep(now + 1.9, 0.25);
+
+          // 1 pulse
+          scheduleBeep(now + 3.2, 0.4);
+
+          // 2 pulses
+          scheduleBeep(now + 4.5, 0.25);
+          scheduleBeep(now + 5.2, 0.25);
+
+          setTimeout(() => {
+            isPlaying = false;
+            playIcon.textContent = '▶';
+            playBtn.classList.remove('playing');
+            if (playCount >= 2 && audioHintBox) {
+              audioHintBox.classList.add('show');
+            }
+          }, 6000);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      /* ============================================================
+         SEQUENCE INPUT & VALIDATION
+         ============================================================ */
+      const slotsContainer = document.getElementById('slotsContainer');
+      const checkSeqBtn = document.getElementById('checkSeqBtn');
+      const sequenceForm = document.getElementById('sequenceForm');
+      const fbLine1 = document.getElementById('fbLine1');
+      const fbLine2 = document.getElementById('fbLine2');
+      const pawBtn = document.getElementById('pawBtn');
+      const container = document.getElementById('mainContainer');
+      const overlay = document.getElementById('transOverlay');
+      const rabbit = document.getElementById('runRabbit');
+
+      function getExpectedSeq() {
+        try {
+          const saved = localStorage.getItem('arg_cfg_audio_seq');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(String);
+          }
+        } catch (e) {}
+        return ['3', '1', '2'];
+      }
+
+      const expectedSeq = getExpectedSeq();
+      const slotCount = expectedSeq.length;
+
+      // Render slots dynamically
+      slotsContainer.innerHTML = '';
+      for (let i = 0; i < slotCount; i++) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'numeric';
+        input.maxLength = 1;
+        input.className = 'num-slot-input';
+        input.dataset.index = i;
+        input.autocomplete = 'off';
+        input.setAttribute('aria-label', `Цифра ${i + 1}`);
+
+        input.addEventListener('input', (e) => {
+          const val = e.target.value.replace(/[^0-9]/g, '');
+          e.target.value = val;
+          if (val && i < slotCount - 1) {
+            const next = slotsContainer.querySelector(`[data-index="${i + 1}"]`);
+            if (next) next.focus();
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !e.target.value && i > 0) {
+            const prev = slotsContainer.querySelector(`[data-index="${i - 1}"]`);
+            if (prev) prev.focus();
+          }
+        });
+
+        slotsContainer.appendChild(input);
+      }
+
+      let isEvaluating = false;
+
+      function clearFeedback() {
+        fbLine1.className = 'feedback-line';
+        fbLine1.textContent = '';
+        fbLine2.className = 'feedback-line muted';
+        fbLine2.textContent = '';
+        pawBtn.classList.remove('visible');
+      }
+
+      sequenceForm.addEventListener('submit', () => {
+        if (isEvaluating) return;
+        const currentInputs = Array.from(slotsContainer.querySelectorAll('.num-slot-input')).map(inp => (inp.value || '').trim());
+
+        if (currentInputs.some(v => !v)) {
+          return;
+        }
+
+        isEvaluating = true;
+        clearFeedback();
+
+        const latestExpected = getExpectedSeq();
+        const isMatch = currentInputs.length === latestExpected.length && currentInputs.every((v, i) => v === latestExpected[i]);
+
+        if (isMatch) {
+          setTimeout(() => {
+            fbLine1.textContent = 'Тепер звук має сенс.';
+            fbLine1.className = 'feedback-line correct visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Принаймні частково.';
+            fbLine2.className = 'feedback-line visible';
+            pawBtn.classList.add('visible');
+
+            if (rabbit) {
+              rabbit.style.opacity = '1';
+              rabbit.style.transition = 'transform 2s cubic-bezier(0.3, 0.8, 0.4, 1)';
+              rabbit.style.transform = 'translateX(calc(100vw + 120px))';
+            }
+
+            localStorage.setItem('quest_audio_done', 'completed');
+          }, 1400);
+
+        } else {
+          setTimeout(() => {
+            fbLine1.textContent = 'Щось не збігається.';
+            fbLine1.className = 'feedback-line error visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Спробуй ще раз.';
+            fbLine2.className = 'feedback-line muted visible';
+            isEvaluating = false;
+          }, 1600);
+        }
+      });
+
+      pawBtn.addEventListener('click', () => {
+        if (container) container.classList.add('fading-out');
+        if (overlay) overlay.classList.add('active');
+
+        setTimeout(() => {
+          window.location.href = TARGET_NEXT_URL;
+        }, 1200);
+      });
+
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>

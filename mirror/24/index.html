@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       THEME & VARIABLES
+       ============================================================ */
+    :root {
+      --bg:          #050505;
+      --text:        #ededeb;
+      --text-muted:  #888880;
+      --text-dim:    #4a4a44;
+      --border:      rgba(255, 255, 255, 0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       680px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.6vw, 1.25rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(4.5rem, 11vw, 8.5rem) clamp(1.5rem, 6vw, 2.5rem) 10rem;
+      position: relative;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .container.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .screen-block {
+      margin-bottom: clamp(3.5rem, 9vw, 6rem);
+      position: relative;
+    }
+
+    p {
+      margin-bottom: 1.4em;
+      color: var(--text);
+    }
+
+    p.muted {
+      color: var(--text-muted);
+    }
+
+    p.dim {
+      color: var(--text-dim);
+      font-size: 0.9em;
+    }
+
+    /* Locked state */
+    .locked-view {
+      display: none;
+      min-height: 70vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .locked-view.active {
+      display: flex;
+    }
+
+    .rabbit-ghost {
+      width: 42px;
+      height: 34px;
+      opacity: 0.15;
+      margin-top: 2rem;
+    }
+
+    .rabbit-ghost svg {
+      width: 100%;
+      height: 100%;
+      fill: #fff;
+    }
+
+    /* Unlocked view */
+    .unlocked-view {
+      display: none;
+    }
+
+    .unlocked-view.active {
+      display: block;
+    }
+
+    /* Mirror Box & Reflection effect */
+    .mirror-stage-box {
+      margin: 3.5rem 0 2.5rem;
+      padding: 2.2rem clamp(1.2rem, 4vw, 2.4rem);
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      position: relative;
+      user-select: none;
+    }
+
+    .surface-text {
+      font-size: clamp(1.2rem, 3.2vw, 1.5rem);
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+    }
+
+    .mirror-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      margin: 1.5rem 0;
+    }
+
+    .reflection-text-wrap {
+      position: relative;
+      padding-top: 0.5rem;
+    }
+
+    .reflection-text {
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.38);
+      transform: scaleX(-1);
+      display: inline-block;
+      width: 100%;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+      transition: color 0.4s ease, opacity 0.4s ease;
+      line-height: 1.6;
+    }
+
+    .reflection-hint-touch {
+      position: absolute;
+      right: 1rem;
+      bottom: 0.8rem;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      cursor: pointer;
+    }
+
+    .mirror-stage-box:hover .reflection-hint-touch {
+      opacity: 1;
+    }
+
+    /* Hints progression */
+    .hint-container {
+      margin-top: 2rem;
+      min-height: 3em;
+      text-align: center;
+    }
+
+    .hint-item {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.95rem;
+      transition: opacity 1.2s ease, max-height 1.2s ease, margin 1.2s ease;
+    }
+
+    .hint-item.show {
+      opacity: 1;
+      max-height: 60px;
+      margin-top: 0.8rem;
+    }
+
+    /* Input Section */
+    .input-section {
+      margin-top: 4.5rem;
+      text-align: center;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      margin: 2rem 0;
+    }
+
+    .input-field {
+      width: 100%;
+      max-width: 320px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      padding: 0.95rem 1.4rem;
+      font-family: var(--font-sans);
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-align: center;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      border-color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    .submit-btn {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.85rem 2.4rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Feedback message */
+    .feedback-area {
+      min-height: 4.5em;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .feedback-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .feedback-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-line.correct {
+      color: #ffffff;
+    }
+
+    .feedback-line.error {
+      color: var(--text-muted);
+    }
+
+    /* Paw button with faint reflection */
+    .paw-unlock-wrap {
+      margin: 1.5rem auto 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.3s ease;
+    }
+
+    .paw-unlock-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .paw-unlock-btn svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.75);
+    }
+
+    .paw-reflection {
+      width: 32px;
+      height: 32px;
+      transform: scaleY(-1);
+      opacity: 0.25;
+      filter: blur(1px);
+    }
+
+    .paw-reflection svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.5);
+    }
+
+    .paw-unlock-wrap.visible {
+      opacity: 0.9;
+      pointer-events: auto;
+      animation: pawPulse 2.4s ease-in-out infinite;
+    }
+
+    .paw-unlock-wrap:hover {
+      opacity: 1 !important;
+      transform: scale(1.2) !important;
+    }
+
+    @keyframes pawPulse {
+      0%, 100% { transform: scale(1); opacity: 0.75; }
+      50%       { transform: scale(1.12); opacity: 1; }
+    }
+
+    /* Screen Transition Overlay */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .runner-rabbit {
+      position: fixed;
+      bottom: 25%;
+      left: -80px;
+      width: 60px;
+      height: 48px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100000;
+    }
+
+    .runner-rabbit svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+      transition: transform 0.4s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen transition overlay -->
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <!-- Reusable SVG symbol template -->
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <div class="runner-rabbit" id="runRabbit" aria-hidden="true">
+    <svg id="rabbitSvg"><use href="#rabbit-symbol"/></svg>
+  </div>
+
+  <main class="container" id="mainContainer">
+
+    <!-- LOCKED STATE -->
+    <div class="locked-view" id="lockedView">
+      <p class="muted">Тут поки що нічого немає.</p>
+      <div class="rabbit-ghost">
+        <svg><use href="#rabbit-symbol"/></svg>
+      </div>
+    </div>
+
+    <!-- UNLOCKED VIEW -->
+    <div class="unlocked-view" id="unlockedView">
+
+      <section class="screen-block">
+        <p>Ти вже дивилася на це.</p>
+        <p class="muted">Але, можливо, не так.</p>
+      </section>
+
+      <section class="screen-block">
+        <p class="muted">Деякі речі виглядають правильно...</p>
+        <p>...поки не подивишся на них з іншого боку.</p>
+      </section>
+
+      <section class="screen-block">
+        <p class="muted">Не поспішай.</p>
+        <p>Подивись ще раз.</p>
+      </section>
+
+      <!-- Main Mirror & Reflection Box -->
+      <section class="mirror-stage-box" id="mirrorStageBox">
+        <div class="surface-text">
+          Іноді відповідь знаходиться там,<br />
+          де її ніхто не шукає.
+        </div>
+
+        <div class="mirror-divider"></div>
+
+        <div class="reflection-text-wrap">
+          <div class="reflection-text" id="reflectionText">ЗНАЙДИ ТЕ, ЩО ВІДОБРАЖАЄ СВІТЛО</div>
+          <span class="reflection-hint-touch" id="reflectTouchHint"></span>
+        </div>
+      </section>
+
+      <!-- Gradual Hints -->
+      <div class="hint-container">
+        <div class="hint-item" id="hint1">Подивись ще раз.</div>
+        <div class="hint-item" id="hint2">Екран — не єдине місце, де можна побачити відображення.</div>
+        <div class="hint-item" id="hint3">Іноді достатньо дзеркала.</div>
+      </div>
+
+      <!-- Physical Search Transition Text -->
+      <section class="screen-block" style="margin-top: 4.5rem;">
+        <p>Тепер ти знаєш, де дивитися.</p>
+        <p class="muted">Але цього недостатньо.</p>
+        <p class="dim" style="margin-top: 1.5rem;">Знайди те, що не повинно було бути тут.</p>
+      </section>
+
+      <!-- Input Section -->
+      <section class="input-section">
+        <form class="form-group" id="codeForm" onsubmit="return false;">
+          <input 
+            type="text" 
+            class="input-field" 
+            id="codeInput" 
+            autocomplete="off" 
+            spellcheck="false" 
+            placeholder="Введи код"
+            aria-label="Введи код"
+          />
+          <button type="submit" class="submit-btn" id="submitBtn">перевірити</button>
+        </form>
+
+        <div class="feedback-area" aria-live="polite">
+          <p class="feedback-line" id="fbLine1"></p>
+          <p class="feedback-line muted" id="fbLine2"></p>
+          
+          <div class="paw-unlock-wrap" id="pawWrap" role="button" tabindex="0" aria-label="Слід лапи">
+            <div class="paw-unlock-btn"><svg><use href="#paw-symbol"/></svg></div>
+            <div class="paw-reflection"><svg><use href="#paw-symbol"/></svg></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Anti-skip validation */
+      const isLevel3Completed = 
+        localStorage.getItem('quest_echo_38_done') === 'completed' ||
+        localStorage.getItem('quest_progress_level_03') === 'completed' ||
+        sessionStorage.getItem('arg_admin_auth') === 'valid_session';
+
+      const lockedView = document.getElementById('lockedView');
+      const unlockedView = document.getElementById('unlockedView');
+
+      if (!isLevel3Completed) {
+        lockedView.classList.add('active');
+        return;
+      }
+
+      unlockedView.classList.add('active');
+
+      /* ============================================================
+         DYNAMIC ADMIN CONFIG LOADER
+         ============================================================ */
+      const reflectionText = document.getElementById('reflectionText');
+
+      function getMirrorConfig() {
+        let hiddenPhrase = 'ЗНАЙДИ ТЕ, ЩО ВІДОБРАЖАЄ СВІТЛО';
+        let expectedCode = '24';
+        let successRoute = '/reflection/61';
+        let h1Delay = 20, h2Delay = 45, h3Delay = 75;
+
+        try {
+          const phrase = localStorage.getItem('arg_cfg_mirror_phrase');
+          if (phrase && phrase.trim()) hiddenPhrase = phrase.trim();
+
+          const code = localStorage.getItem('arg_cfg_mirror_code');
+          if (code && code.trim()) expectedCode = code.trim().toUpperCase();
+
+          const route = localStorage.getItem('arg_cfg_mirror_next_route');
+          if (route && route.trim()) successRoute = route.trim();
+
+          const h1 = localStorage.getItem('arg_cfg_mirror_h1_delay');
+          if (h1) h1Delay = parseInt(h1, 10);
+          const h2 = localStorage.getItem('arg_cfg_mirror_h2_delay');
+          if (h2) h2Delay = parseInt(h2, 10);
+          const h3 = localStorage.getItem('arg_cfg_mirror_h3_delay');
+          if (h3) h3Delay = parseInt(h3, 10);
+        } catch (e) {}
+
+        return { hiddenPhrase, expectedCode, successRoute, h1Delay, h2Delay, h3Delay };
+      }
+
+      const config = getMirrorConfig();
+      if (reflectionText) {
+        reflectionText.textContent = config.hiddenPhrase;
+      }
+
+      /* Hints progression timer */
+      const hint1 = document.getElementById('hint1');
+      const hint2 = document.getElementById('hint2');
+      const hint3 = document.getElementById('hint3');
+
+      setTimeout(() => { if (hint1) hint1.classList.add('show'); }, config.h1Delay * 1000);
+      setTimeout(() => { if (hint2) hint2.classList.add('show'); }, config.h2Delay * 1000);
+      setTimeout(() => { if (hint3) hint3.classList.add('show'); }, config.h3Delay * 1000);
+
+      /* ============================================================
+         PHYSICAL CODE VERIFICATION & MIRROR RABBIT ANIMATION
+         ============================================================ */
+      const form = document.getElementById('codeForm');
+      const input = document.getElementById('codeInput');
+      const fbLine1 = document.getElementById('fbLine1');
+      const fbLine2 = document.getElementById('fbLine2');
+      const pawWrap = document.getElementById('pawWrap');
+      const container = document.getElementById('mainContainer');
+      const overlay = document.getElementById('transOverlay');
+      const rabbit = document.getElementById('runRabbit');
+      const rabbitSvg = document.getElementById('rabbitSvg');
+
+      let isEvaluating = false;
+
+      function clearFeedback() {
+        fbLine1.className = 'feedback-line';
+        fbLine1.textContent = '';
+        fbLine2.className = 'feedback-line muted';
+        fbLine2.textContent = '';
+        pawWrap.classList.remove('visible');
+      }
+
+      form.addEventListener('submit', () => {
+        if (isEvaluating) return;
+        const entered = (input.value || '').trim().toUpperCase();
+        if (!entered) return;
+
+        isEvaluating = true;
+        clearFeedback();
+
+        const latestConfig = getMirrorConfig();
+        const validCodes = [latestConfig.expectedCode, '24', 'ДЗЕРКАЛО', 'СВІТЛО'];
+
+        if (validCodes.includes(entered)) {
+          // Success sequence
+          setTimeout(() => {
+            fbLine1.textContent = 'Тепер бачиш.';
+            fbLine1.className = 'feedback-line correct visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Цього достатньо.';
+            fbLine2.className = 'feedback-line visible';
+          }, 1400);
+
+          // Rabbit animation sequence:
+          // 1. Dims screen
+          // 2. Runs across
+          // 3. Pauses
+          // 4. Turns and looks in opposite direction
+          // 5. Vanishes
+          // 6. Leaves faint paw reflection
+          setTimeout(() => {
+            if (rabbit) {
+              rabbit.style.opacity = '1';
+              rabbit.style.transition = 'transform 1.8s cubic-bezier(0.25, 1, 0.5, 1)';
+              rabbit.style.transform = 'translateX(calc(50vw - 30px))'; // pauses in middle
+
+              setTimeout(() => {
+                // Looks in opposite direction
+                rabbitSvg.style.transform = 'scaleX(-1)';
+                
+                setTimeout(() => {
+                  // Vanishes
+                  rabbit.style.opacity = '0';
+                  rabbit.style.transition = 'opacity 0.6s ease';
+
+                  // Faint reflection paw appears
+                  pawWrap.classList.add('visible');
+                  localStorage.setItem('quest_mirror_done', 'completed');
+                  localStorage.setItem('quest_progress_level_04', 'completed');
+                }, 800);
+              }, 1800);
+            }
+          }, 2400);
+
+        } else {
+          // Error sequence
+          setTimeout(() => {
+            fbLine1.textContent = 'Ні.';
+            fbLine1.className = 'feedback-line error visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Відображення не помиляється.';
+            fbLine2.className = 'feedback-line muted visible';
+            isEvaluating = false;
+          }, 1400);
+        }
+      });
+
+      pawWrap.addEventListener('click', () => {
+        if (container) container.classList.add('fading-out');
+        if (overlay) overlay.classList.add('active');
+
+        const latestConfig = getMirrorConfig();
+        setTimeout(() => {
+          window.location.href = latestConfig.successRoute || '/reflection/61';
+        }, 1200);
+      });
+
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       THEME & VARIABLES
+       ============================================================ */
+    :root {
+      --bg:          #050505;
+      --text:        #ededeb;
+      --text-muted:  #888880;
+      --text-dim:    #4a4a44;
+      --border:      rgba(255, 255, 255, 0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       680px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.6vw, 1.25rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(4.5rem, 11vw, 8.5rem) clamp(1.5rem, 6vw, 2.5rem) 10rem;
+      position: relative;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .container.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .screen-block {
+      margin-bottom: clamp(4.5rem, 10vw, 8rem);
+      position: relative;
+    }
+
+    .title-main {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 6.5vw, 3.8rem);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin: 2.2rem 0 1rem;
+      text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+    }
+
+    p {
+      margin-bottom: 1.4em;
+      color: var(--text);
+    }
+
+    p.muted {
+      color: var(--text-muted);
+    }
+
+    p.dim {
+      color: var(--text-dim);
+      font-size: 0.9em;
+    }
+
+    /* Teaser block */
+    .teaser-wrap {
+      margin: 2rem 0;
+      padding: 1.2rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .teaser-text {
+      font-family: var(--font-serif);
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      letter-spacing: 0.15em;
+      color: #ffffff;
+    }
+
+    /* Interactive Alphabet Track */
+    .alphabet-track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.75rem;
+      font-family: var(--font-sans);
+      font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.45);
+      margin: 1.8rem 0;
+      padding: 1.2rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .alphabet-track span {
+      display: inline-block;
+      cursor: pointer;
+      padding: 0.15rem 0.35rem;
+      border-radius: 2px;
+      transition: color 0.3s ease, background 0.3s ease, transform 0.2s ease;
+    }
+
+    .alphabet-track span:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .alphabet-track span.selected {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    /* Interactive Cryptic Text Stage */
+    .cipher-stage {
+      position: relative;
+      margin: 2.8rem 0 1.5rem;
+      padding: 2.2rem clamp(1.4rem, 5vw, 2.5rem);
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-left: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      transition: border-color 0.5s ease, background 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .cipher-stage:active {
+      cursor: grabbing;
+    }
+
+    .cipher-stage.solved {
+      border-left-color: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.035);
+      box-shadow: 0 0 35px rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+    }
+
+    .cipher-display {
+      font-family: var(--font-serif);
+      font-size: clamp(1.22rem, 3.4vw, 1.7rem);
+      letter-spacing: 0.07em;
+      color: #ffffff;
+      line-height: 1.6;
+      min-height: 2.8em;
+      transition: filter 0.15s ease, opacity 0.15s ease, text-shadow 0.5s ease;
+    }
+
+    .cipher-stage.solved .cipher-display {
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Subtle touch offset hint */
+    .cipher-shift-hint {
+      position: absolute;
+      right: 1.2rem;
+      bottom: 0.8rem;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.22);
+      text-transform: uppercase;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      opacity: 0;
+    }
+
+    .cipher-stage:hover .cipher-shift-hint,
+    .cipher-stage.dragging .cipher-shift-hint {
+      opacity: 1;
+    }
+
+    /* Solved interactive paw */
+    .solved-echo {
+      position: absolute;
+      right: 1.2rem;
+      top: 1.2rem;
+      width: 28px;
+      height: 28px;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.4s ease, filter 0.4s ease;
+    }
+
+    .solved-echo svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.75);
+      transition: fill 0.3s ease;
+    }
+
+    .cipher-stage.solved .solved-echo {
+      opacity: 0.85;
+      pointer-events: auto;
+      animation: pawPulse 2.4s ease-in-out infinite;
+    }
+
+    .solved-echo:hover {
+      opacity: 1 !important;
+      transform: scale(1.25) !important;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+    }
+
+    .solved-echo:hover svg {
+      fill: #ffffff;
+    }
+
+    @keyframes pawPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; filter: drop-shadow(0 0 4px rgba(255,255,255,0.2)); }
+      50%       { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 12px rgba(255,255,255,0.6)); }
+    }
+
+    /* Example shift */
+    .example-shift {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      font-family: var(--font-sans);
+      font-size: clamp(1.2rem, 3.2vw, 1.6rem);
+      color: #ffffff;
+      margin: 1.2rem 0;
+      letter-spacing: 0.1em;
+    }
+
+    .keyword-accent {
+      letter-spacing: 0.18em;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .accent-shift {
+      font-style: italic;
+      color: #ffffff;
+    }
+
+    /* Baits */
+    .bait-shimmer-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      margin-left: 0.4rem;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .bait-shimmer-dot:hover {
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+      transform: scale(1.3);
+    }
+
+    .bait-shimmer-dot.active {
+      animation: dotShimmer 0.6s ease;
+    }
+
+    @keyframes dotShimmer {
+      0%   { transform: scale(1); background: #fff; box-shadow: 0 0 12px #fff; }
+      50%  { transform: scale(1.6); background: rgba(255,255,255,0.8); }
+      100% { transform: scale(1); background: rgba(255,255,255,0.18); }
+    }
+
+    .bait-scramble-btn {
+      display: inline-block;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 1rem;
+      margin-top: 1rem;
+      user-select: none;
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    .bait-scramble-btn:hover {
+      color: rgba(255, 255, 255, 0.65);
+      transform: rotate(45deg);
+    }
+
+    .bait-hint-link {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      cursor: pointer;
+      margin-top: 1.5rem;
+      display: inline-block;
+      transition: color 0.4s ease;
+    }
+
+    .bait-hint-link:hover {
+      color: var(--text-muted);
+    }
+
+    .bait-hint-content {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 0.6rem;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 0.5s ease, max-height 0.5s ease;
+    }
+
+    .bait-hint-content.show {
+      opacity: 1;
+      max-height: 50px;
+    }
+
+    /* Screen Transition Overlay */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .runner-rabbit {
+      position: fixed;
+      bottom: 25%;
+      left: -80px;
+      width: 60px;
+      height: 48px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100000;
+    }
+
+    .runner-rabbit svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Transition overlay -->
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <!-- Reusable SVG symbol template -->
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <div class="runner-rabbit" id="runRabbit" aria-hidden="true">
+    <svg><use href="#rabbit-symbol"/></svg>
+  </div>
+
+  <main class="container" id="mainContainer">
+
+    <!-- ЕКРАН 1 -->
+    <section class="screen-block">
+      <p>Деякі двері відчиняються не ключем.</p>
+      <p class="muted">Деякі — правильним способом читати те, що вже написано.</p>
+      <h1 class="title-main">ЗСУНУТЕ</h1>
+    </section>
+
+    <!-- ЕКРАН 2 -->
+    <section class="screen-block">
+      <p>Перед очима вже є повідомлення.</p>
+      <p class="muted">Воно не зашифроване.</p>
+      <p class="muted">Принаймні, не зовсім.</p>
+
+      <div class="teaser-wrap">
+        <div class="teaser-text">ЗПРРЛ ҐРДКС!</div>
+      </div>
+
+      <p>Деякі речі просто трохи <span class="accent-shift">зсуваються</span> зі свого місця.</p>
+    </section>
+
+    <!-- ЕКРАН 3 — АЛФАВІТ -->
+    <section class="screen-block">
+      <div class="alphabet-track" id="alphabetTrack" aria-label="Український алфавіт">
+        <span>А</span> <span>Б</span> <span>В</span> <span>Г</span> <span>Ґ</span> <span>Д</span> <span>Е</span> <span>Є</span> <span>Ж</span> <span>З</span> <span>И</span> <span>І</span> <span>Ї</span> <span>Й</span> <span>К</span> <span>Л</span> <span>М</span> <span>Н</span> <span>О</span> <span>П</span> <span>Р</span> <span>С</span> <span>Т</span> <span>У</span> <span>Ф</span> <span>Х</span> <span>Ц</span> <span>Ч</span> <span>Ш</span> <span>Щ</span> <span>Ь</span> <span>Ю</span> <span>Я</span>
+      </div>
+      <p class="dim">33 літери. І стільки ж можливостей помилитися.<span class="bait-shimmer-dot" id="baitDot" title=""></span></p>
+    </section>
+
+    <!-- ЕКРАН 4 — ПЕРША ПІДКАЗКА -->
+    <section class="screen-block">
+      <p>Ключ не обов'язково потрібно шукати.</p>
+      <p class="muted">Іноді достатньо знайти <span class="keyword-accent">ЗСУВ</span>.</p>
+    </section>
+
+    <!-- ЕКРАН 5 — НАВЧАЛЬНИЙ ПРИКЛАД -->
+    <section class="screen-block">
+      <div class="example-shift">
+        <span>А</span> <span>&rarr;</span> <span>Г</span>
+      </div>
+      <p class="muted">Три кроки.</p>
+      <p class="muted">Не вперед?</p>
+      <p>Тоді, можливо, назад.</p>
+    </section>
+
+    <!-- ОСНОВНА ЗАГАДКА -->
+    <section class="screen-block">
+      <div class="cipher-stage" id="cipherStage" role="region" aria-label="Зашифрований текст">
+        <div class="cipher-display" id="cipherDisplay">ЮЦНГМ ХГП, ЖЗ НУСОЙН РЗ ЇГОЙЮГИ ФОКЖКД.</div>
+        <div class="cipher-shift-hint" id="shiftHint">← свайп або стрілки →</div>
+        <div class="solved-echo" id="solvedEcho" role="button" tabindex="0" aria-label="Слід кролика">
+          <svg><use href="#paw-symbol"/></svg>
+        </div>
+      </div>
+
+      <span class="bait-scramble-btn" id="scrambleBtn" title="↻">&#8635;</span>
+
+      <!-- Приманка "Підказка" -->
+      <div>
+        <span class="bait-hint-link" id="baitHintTrigger">Підказка</span>
+        <div class="bait-hint-content" id="baitHintContent">Не все, що схоже на підказку, нею є.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TARGET_NEXT_URL = '/fragment/echo-17';
+
+      /* ============================================================
+         UKRAINIAN CAESAR CIPHER ENGINE (33 LETTERS)
+         ============================================================ */
+      const UKR_ALPHABET_UPPER = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
+      const UKR_ALPHABET_LOWER = 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя';
+      const ALPHABET_LEN = 33;
+
+      function shiftChar(char, shift) {
+        const upIdx = UKR_ALPHABET_UPPER.indexOf(char);
+        if (upIdx !== -1) {
+          const newIdx = (upIdx + shift) % ALPHABET_LEN;
+          const normalizedIdx = newIdx < 0 ? newIdx + ALPHABET_LEN : newIdx;
+          return UKR_ALPHABET_UPPER[normalizedIdx];
+        }
+
+        const lowIdx = UKR_ALPHABET_LOWER.indexOf(char);
+        if (lowIdx !== -1) {
+          const newIdx = (lowIdx + shift) % ALPHABET_LEN;
+          const normalizedIdx = newIdx < 0 ? newIdx + ALPHABET_LEN : newIdx;
+          return UKR_ALPHABET_LOWER[normalizedIdx];
+        }
+
+        return char;
+      }
+
+      function encryptCaesarUkrainian(text, shift = 3) {
+        return text.split('').map(c => shiftChar(c, shift)).join('');
+      }
+
+      function decryptCaesarUkrainian(text, shift = 3) {
+        return text.split('').map(c => shiftChar(c, -shift)).join('');
+      }
+
+      window.encryptCaesarUkrainian = encryptCaesarUkrainian;
+      window.decryptCaesarUkrainian = decryptCaesarUkrainian;
+
+      /* ============================================================
+         TACTILE CRYPTIC INTERACTION & PAW TRANSITION
+         ============================================================ */
+      const ORIGINAL_MAIN_CIPHER = 'ЮЦНГМ ХГП, ЖЗ НУСОЙН РЗ ЇГОЙЮГИ ФОКЖКД.';
+      const cipherStage = document.getElementById('cipherStage');
+      const cipherDisplay = document.getElementById('cipherDisplay');
+      const alphabetTrack = document.getElementById('alphabetTrack');
+      const solvedEcho = document.getElementById('solvedEcho');
+      const container = document.getElementById('mainContainer');
+      const overlay = document.getElementById('transOverlay');
+      const rabbit = document.getElementById('runRabbit');
+
+      let currentShift = 0;
+      let isSolved = false;
+      let isTransitioning = false;
+      let autoTransitionTimer = null;
+
+      function triggerTransition() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
+        if (autoTransitionTimer) clearTimeout(autoTransitionTimer);
+
+        if (container) container.classList.add('fading-out');
+
+        if (rabbit) {
+          rabbit.style.opacity = '1';
+          rabbit.style.transition = 'transform 1.8s cubic-bezier(0.3, 0.8, 0.4, 1)';
+          rabbit.style.transform = 'translateX(calc(100vw + 120px))';
+        }
+
+        setTimeout(() => {
+          if (overlay) overlay.classList.add('active');
+        }, 600);
+
+        setTimeout(() => {
+          window.location.href = TARGET_NEXT_URL;
+        }, 1600);
+      }
+
+      function renderShift(shift) {
+        currentShift = parseInt(shift, 10);
+        const rendered = ORIGINAL_MAIN_CIPHER.split('').map(c => shiftChar(c, currentShift)).join('');
+        cipherDisplay.textContent = rendered;
+
+        const normalized = ((currentShift % 33) + 33) % 33;
+        if (normalized === 30 || currentShift === -3) {
+          if (!isSolved) {
+            isSolved = true;
+            cipherStage.classList.add('solved');
+
+            // Автоматичний плавний перехід через 4.5 секунди після розгадки
+            autoTransitionTimer = setTimeout(() => {
+              triggerTransition();
+            }, 4500);
+          }
+        } else {
+          isSolved = false;
+          cipherStage.classList.remove('solved');
+          if (autoTransitionTimer) clearTimeout(autoTransitionTimer);
+        }
+      }
+
+      // Клік по лапі або по розгаданому блоку -> миттєвий перехід
+      if (solvedEcho) {
+        solvedEcho.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerTransition();
+        });
+      }
+
+      cipherStage.addEventListener('click', () => {
+        if (isSolved) {
+          triggerTransition();
+        }
+      });
+
+      // 1. Dragging / Swiping directly on the cipher box
+      let isDragging = false;
+      let startX = 0;
+      let baseShift = 0;
+
+      cipherStage.addEventListener('mousedown', (e) => {
+        if (isSolved && e.target.closest('.solved-echo')) return;
+        isDragging = true;
+        startX = e.clientX;
+        baseShift = currentShift;
+        cipherStage.classList.add('dragging');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const deltaX = e.clientX - startX;
+        const deltaShift = Math.round(deltaX / 30);
+        renderShift(baseShift + deltaShift);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          cipherStage.classList.remove('dragging');
+        }
+      });
+
+      // Mobile Touch
+      cipherStage.addEventListener('touchstart', (e) => {
+        if (isSolved && e.target.closest('.solved-echo')) return;
+        startX = e.touches[0].clientX;
+        baseShift = currentShift;
+        cipherStage.classList.add('dragging');
+      }, { passive: true });
+
+      cipherStage.addEventListener('touchmove', (e) => {
+        const deltaX = e.touches[0].clientX - startX;
+        const deltaShift = Math.round(deltaX / 30);
+        renderShift(baseShift + deltaShift);
+      }, { passive: true });
+
+      cipherStage.addEventListener('touchend', () => {
+        cipherStage.classList.remove('dragging');
+      });
+
+      // Keyboard Arrow keys
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          renderShift(currentShift - 1);
+        } else if (e.key === 'ArrowRight') {
+          renderShift(currentShift + 1);
+        }
+      });
+
+      // 2. Interactive Alphabet Track
+      if (alphabetTrack) {
+        const spans = alphabetTrack.querySelectorAll('span');
+        spans.forEach((span, idx) => {
+          span.addEventListener('click', () => {
+            spans.forEach(s => s.classList.remove('selected'));
+            span.classList.add('selected');
+            // Click letter 'Г' (idx 3) -> shift by -3
+            renderShift(-idx);
+          });
+        });
+      }
+
+      /* ============================================================
+         BAITS
+         ============================================================ */
+      const baitDot = document.getElementById('baitDot');
+      if (baitDot) {
+        baitDot.addEventListener('click', () => {
+          baitDot.classList.remove('active');
+          void baitDot.offsetWidth;
+          baitDot.classList.add('active');
+        });
+      }
+
+      const scrambleBtn = document.getElementById('scrambleBtn');
+      let isScrambling = false;
+
+      if (scrambleBtn) {
+        scrambleBtn.addEventListener('click', () => {
+          if (isScrambling) return;
+          isScrambling = true;
+
+          const currentText = cipherDisplay.textContent;
+          const letters = UKR_ALPHABET_UPPER;
+          let scrambled = '';
+          for (let i = 0; i < currentText.length; i++) {
+            const ch = currentText[i];
+            if (letters.includes(ch)) {
+              scrambled += letters[Math.floor(Math.random() * letters.length)];
+            } else {
+              scrambled += ch;
+            }
+          }
+
+          cipherDisplay.style.filter = 'blur(1px)';
+          cipherDisplay.textContent = scrambled;
+
+          setTimeout(() => {
+            cipherDisplay.style.filter = 'none';
+            renderShift(currentShift);
+            isScrambling = false;
+          }, 300);
+        });
+      }
+
+      const baitHintTrigger = document.getElementById('baitHintTrigger');
+      const baitHintContent = document.getElementById('baitHintContent');
+      if (baitHintTrigger && baitHintContent) {
+        baitHintTrigger.addEventListener('click', () => {
+          baitHintContent.classList.toggle('show');
+        });
+      }
+
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>

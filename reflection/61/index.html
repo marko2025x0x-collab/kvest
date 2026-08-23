@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       THEME & VARIABLES
+       ============================================================ */
+    :root {
+      --bg:          #050505;
+      --text:        #ededeb;
+      --text-muted:  #888880;
+      --text-dim:    #4a4a44;
+      --border:      rgba(255, 255, 255, 0.08);
+      --font-serif:  'EB Garamond', Georgia, serif;
+      --font-sans:   'Inter', system-ui, sans-serif;
+      --max-w:       700px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2.6vw, 1.25rem);
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(4.5rem, 11vw, 8.5rem) clamp(1.5rem, 6vw, 2.5rem) 10rem;
+      position: relative;
+      transition: opacity 1.2s ease, filter 1.2s ease;
+    }
+
+    .container.fading-out {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .screen-block {
+      margin-bottom: clamp(3.5rem, 9vw, 6rem);
+      position: relative;
+    }
+
+    p {
+      margin-bottom: 1.4em;
+      color: var(--text);
+    }
+
+    p.muted {
+      color: var(--text-muted);
+    }
+
+    p.dim {
+      color: var(--text-dim);
+      font-size: 0.9em;
+    }
+
+    /* Locked state */
+    .locked-view {
+      display: none;
+      min-height: 70vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .locked-view.active {
+      display: flex;
+    }
+
+    .rabbit-ghost {
+      width: 42px;
+      height: 34px;
+      opacity: 0.15;
+      margin-top: 2rem;
+    }
+
+    .rabbit-ghost svg {
+      width: 100%;
+      height: 100%;
+      fill: #fff;
+    }
+
+    /* Unlocked view */
+    .unlocked-view {
+      display: none;
+    }
+
+    .unlocked-view.active {
+      display: block;
+    }
+
+    /* Live Digital Clock */
+    .clock-display-wrap {
+      margin: 3.5rem 0 2.5rem;
+      padding: 2.2rem 1.5rem;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .clock-time {
+      font-family: var(--font-sans);
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+      text-shadow: 0 0 25px rgba(255, 255, 255, 0.15);
+      line-height: 1.2;
+    }
+
+    .clock-seconds {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.65em;
+    }
+
+    .clock-status-tag {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 0.8rem;
+    }
+
+    /* Coordinates Grid Display */
+    .matrix-box {
+      margin: 2.5rem 0;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.01);
+      border-left: 2px solid rgba(255, 255, 255, 0.2);
+      font-family: var(--font-sans);
+      font-size: clamp(0.85rem, 2.2vw, 0.95rem);
+      line-height: 2;
+      letter-spacing: 0.22em;
+      color: rgba(255, 255, 255, 0.65);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .coordinates-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem 1rem;
+      margin: 2rem 0;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      letter-spacing: 0.15em;
+      color: #ffffff;
+    }
+
+    .coord-tag {
+      padding: 0.35rem 0.8rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+    }
+
+    /* Hints progression */
+    .hint-container {
+      margin-top: 2rem;
+      min-height: 3em;
+      text-align: center;
+    }
+
+    .hint-item {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.95rem;
+      transition: opacity 1.2s ease, max-height 1.2s ease, margin 1.2s ease;
+    }
+
+    .hint-item.show {
+      opacity: 1;
+      max-height: 60px;
+      margin-top: 0.8rem;
+    }
+
+    /* Input Section */
+    .input-section {
+      margin-top: 4.5rem;
+      text-align: center;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      margin: 2rem 0;
+    }
+
+    .input-field {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      padding: 0.95rem 1.4rem;
+      font-family: var(--font-sans);
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-align: center;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      border-color: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    .submit-btn {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.85rem 2.4rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Feedback messages */
+    .feedback-area {
+      min-height: 4.5em;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .feedback-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .feedback-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-line.correct {
+      color: #ffffff;
+    }
+
+    .feedback-line.error {
+      color: var(--text-muted);
+    }
+
+    /* Paw button */
+    .paw-unlock-btn {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      margin: 1.5rem auto 0;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.3s ease;
+    }
+
+    .paw-unlock-btn svg {
+      width: 100%;
+      height: 100%;
+      fill: rgba(255, 255, 255, 0.75);
+    }
+
+    .paw-unlock-btn.visible {
+      opacity: 0.85;
+      pointer-events: auto;
+      animation: pawPulse 2.4s ease-in-out infinite;
+    }
+
+    .paw-unlock-btn:hover {
+      opacity: 1 !important;
+      transform: scale(1.25) !important;
+    }
+
+    .paw-unlock-btn:hover svg {
+      fill: #ffffff;
+    }
+
+    @keyframes pawPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50%       { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Screen Transition Overlay */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .runner-rabbit {
+      position: fixed;
+      bottom: 25%;
+      left: -80px;
+      width: 60px;
+      height: 48px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100000;
+    }
+
+    .runner-rabbit svg {
+      width: 100%;
+      height: 100%;
+      fill: #ffffff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen transition overlay -->
+  <div class="transition-overlay" id="transOverlay" aria-hidden="true"></div>
+
+  <!-- Reusable SVG symbol template -->
+  <svg style="display:none;">
+    <symbol id="rabbit-symbol" viewBox="0 -14 200 164">
+      <ellipse cx="138" cy="38" rx="8" ry="26" transform="rotate(-15 138 38)" fill="white"/>
+      <ellipse cx="118" cy="32" rx="7" ry="22" transform="rotate(-25 118 32)" fill="white"/>
+      <ellipse cx="148" cy="68" rx="24" ry="22" fill="white"/>
+      <circle cx="156" cy="63" r="2.2" fill="#111"/>
+      <ellipse cx="98" cy="98" rx="46" ry="34" fill="white"/>
+      <ellipse cx="46" cy="85" rx="13" ry="11" fill="white"/>
+      <ellipse cx="140" cy="118" rx="18" ry="9" transform="rotate(-10 140 118)" fill="white"/>
+      <ellipse cx="72" cy="115" rx="22" ry="10" transform="rotate(15 72 115)" fill="white"/>
+    </symbol>
+    <symbol id="paw-symbol" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="17" rx="5" ry="4"/>
+      <circle cx="6"  cy="10" r="2.2"/>
+      <circle cx="12" cy="8"  r="2.2"/>
+      <circle cx="18" cy="10" r="2.2"/>
+      <circle cx="9"  cy="14" r="1.6"/>
+      <circle cx="15" cy="14" r="1.6"/>
+    </symbol>
+  </svg>
+
+  <div class="runner-rabbit" id="runRabbit" aria-hidden="true">
+    <svg><use href="#rabbit-symbol"/></svg>
+  </div>
+
+  <main class="container" id="mainContainer">
+
+    <!-- LOCKED STATE -->
+    <div class="locked-view" id="lockedView">
+      <p class="muted">Тут поки що нічого немає.</p>
+      <div class="rabbit-ghost">
+        <svg><use href="#rabbit-symbol"/></svg>
+      </div>
+    </div>
+
+    <!-- UNLOCKED VIEW -->
+    <div class="unlocked-view" id="unlockedView">
+
+      <section class="screen-block">
+        <p>Не все відкривається одразу.</p>
+        <p class="muted">Деякі речі просто чекають.</p>
+      </section>
+
+      <!-- Digital Clock Card -->
+      <section class="clock-display-wrap">
+        <div class="clock-time">
+          <span id="hoursMin">21:17</span><span class="clock-seconds" id="secsSpan">:43</span>
+        </div>
+        <div class="clock-status-tag" id="clockTag">поточний час простору</div>
+      </section>
+
+      <section class="screen-block">
+        <p>Подивись, коли стрілки скажуть більше, ніж цифри.</p>
+        <p class="muted">Не поспішай.</p>
+        <p class="dim" style="margin-top: 1.2rem;">Час має дивну властивість рухатися вперед.</p>
+      </section>
+
+      <!-- Matrix Coordinates Section -->
+      <section class="screen-block">
+        <div class="matrix-box" id="matrixGrid">
+1:  А  Б  В  Г  Ґ  Д  Е  Є  Ж  З  И  І  Ї  Й  К
+2:  Л  М  Н  О  П  Р  С  Т  У  Ф  Х  Ц  Ч  Ш  Щ
+3:  Ь  Ю  Я  А  Б  В  Г  Ґ  Д  Е  Є  Ж  З  И  І
+4:  К  У  Х  Н  Я  С  Л  І  Д  Т  І  Н  Ь  Ч  А
+5:  С  Т  Р  І  Л  К  А  Г  О  Д  И  Н  Н  И  К
+        </div>
+
+        <div class="coordinates-ribbon" id="coordsRibbon">
+          <span class="coord-tag">04:01</span>
+          <span class="coord-tag">04:02</span>
+          <span class="coord-tag">04:03</span>
+          <span class="coord-tag">04:04</span>
+          <span class="coord-tag">04:05</span>
+        </div>
+      </section>
+
+      <!-- Gradual Hints -->
+      <div class="hint-container">
+        <div class="hint-item" id="hint1">Час — це не тільки те, що показує годинник.</div>
+        <div class="hint-item" id="hint2">Іноді дві цифри можуть бути адресою.</div>
+        <div class="hint-item" id="hint3">Рядок. Символ.</div>
+      </div>
+
+      <!-- Input Section -->
+      <section class="input-section">
+        <form class="form-group" id="timeForm" onsubmit="return false;">
+          <input 
+            type="text" 
+            class="input-field" 
+            id="timeInput" 
+            autocomplete="off" 
+            spellcheck="false" 
+            placeholder="Введи результат"
+            aria-label="Введи результат"
+          />
+          <button type="submit" class="submit-btn" id="submitBtn">перевірити</button>
+        </form>
+
+        <div class="feedback-area" aria-live="polite">
+          <p class="feedback-line" id="fbLine1"></p>
+          <p class="feedback-line muted" id="fbLine2"></p>
+          <div class="paw-unlock-btn" id="pawBtn" role="button" tabindex="0" aria-label="Слід лапи">
+            <svg><use href="#paw-symbol"/></svg>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Anti-skip validation */
+      const isLevel4Completed = 
+        localStorage.getItem('quest_mirror_done') === 'completed' ||
+        localStorage.getItem('quest_progress_level_04') === 'completed' ||
+        sessionStorage.getItem('arg_admin_auth') === 'valid_session';
+
+      const lockedView = document.getElementById('lockedView');
+      const unlockedView = document.getElementById('unlockedView');
+
+      if (!isLevel4Completed) {
+        lockedView.classList.add('active');
+        return;
+      }
+
+      unlockedView.classList.add('active');
+
+      /* ============================================================
+         LIVE DIGITAL CLOCK
+         ============================================================ */
+      const hoursMin = document.getElementById('hoursMin');
+      const secsSpan = document.getElementById('secsSpan');
+
+      function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        if (hoursMin) hoursMin.textContent = `${h}:${m}`;
+        if (secsSpan) secsSpan.textContent = `:${s}`;
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      /* ============================================================
+         DYNAMIC ADMIN CONFIG LOADER
+         ============================================================ */
+      function getTimePuzzleConfig() {
+        let expectedWord = 'КУХНЯ';
+        let h1Delay = 25, h2Delay = 50, h3Delay = 80;
+
+        try {
+          const savedWord = localStorage.getItem('arg_cfg_time_word');
+          if (savedWord && savedWord.trim()) expectedWord = savedWord.trim().toUpperCase();
+
+          const h1 = localStorage.getItem('arg_cfg_time_h1');
+          if (h1) h1Delay = parseInt(h1, 10);
+          const h2 = localStorage.getItem('arg_cfg_time_h2');
+          if (h2) h2Delay = parseInt(h2, 10);
+          const h3 = localStorage.getItem('arg_cfg_time_h3');
+          if (h3) h3Delay = parseInt(h3, 10);
+        } catch (e) {}
+
+        return { expectedWord, h1Delay, h2Delay, h3Delay };
+      }
+
+      const config = getTimePuzzleConfig();
+
+      /* Hints progression timer */
+      const hint1 = document.getElementById('hint1');
+      const hint2 = document.getElementById('hint2');
+      const hint3 = document.getElementById('hint3');
+
+      setTimeout(() => { if (hint1) hint1.classList.add('show'); }, config.h1Delay * 1000);
+      setTimeout(() => { if (hint2) hint2.classList.add('show'); }, config.h2Delay * 1000);
+      setTimeout(() => { if (hint3) hint3.classList.add('show'); }, config.h3Delay * 1000);
+
+      /* ============================================================
+         INPUT & SUCCESS SEQUENCE (leads to physical QR search)
+         ============================================================ */
+      const form = document.getElementById('timeForm');
+      const input = document.getElementById('timeInput');
+      const fbLine1 = document.getElementById('fbLine1');
+      const fbLine2 = document.getElementById('fbLine2');
+      const pawBtn = document.getElementById('pawBtn');
+      const container = document.getElementById('mainContainer');
+      const overlay = document.getElementById('transOverlay');
+      const rabbit = document.getElementById('runRabbit');
+
+      let isEvaluating = false;
+
+      function clearFeedback() {
+        fbLine1.className = 'feedback-line';
+        fbLine1.textContent = '';
+        fbLine2.className = 'feedback-line muted';
+        fbLine2.textContent = '';
+        pawBtn.classList.remove('visible');
+      }
+
+      form.addEventListener('submit', () => {
+        if (isEvaluating) return;
+        const entered = (input.value || '').trim().toUpperCase();
+        if (!entered) return;
+
+        isEvaluating = true;
+        clearFeedback();
+
+        const latestConfig = getTimePuzzleConfig();
+        const validWords = [latestConfig.expectedWord, 'КУХНЯ', 'ГОДИННИК', 'ЧАС'];
+
+        if (validWords.includes(entered)) {
+          // Success sequence
+          setTimeout(() => {
+            fbLine1.textContent = 'Тепер ти знаєш, куди дивитися.';
+            fbLine1.className = 'feedback-line correct visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Але не все знаходиться на екрані. Шукай там, куди привела відповідь.';
+            fbLine2.className = 'feedback-line visible';
+            pawBtn.classList.add('visible');
+
+            if (rabbit) {
+              rabbit.style.opacity = '1';
+              rabbit.style.transition = 'transform 2s cubic-bezier(0.3, 0.8, 0.4, 1)';
+              rabbit.style.transform = 'translateX(calc(100vw + 120px))';
+            }
+
+            localStorage.setItem('quest_time_done', 'completed');
+            localStorage.setItem('quest_progress_level_05', 'completed');
+          }, 1400);
+
+        } else {
+          setTimeout(() => {
+            fbLine1.textContent = 'Щось не збігається.';
+            fbLine1.className = 'feedback-line error visible';
+          }, 400);
+
+          setTimeout(() => {
+            fbLine2.textContent = 'Спробуй ще раз.';
+            fbLine2.className = 'feedback-line muted visible';
+            isEvaluating = false;
+          }, 1400);
+        }
+      });
+
+      let pawClickCount = 0;
+      pawBtn.addEventListener('click', () => {
+        pawClickCount++;
+        if (pawClickCount >= 2 || confirm('Продовжити шлях далі?')) {
+          if (container) container.classList.add('fading-out');
+          if (overlay) overlay.classList.add('active');
+
+          setTimeout(() => {
+            window.location.href = '/echo/83';
+          }, 1200);
+        }
+      });
+
+    })();
+  </script>
+  <script src="/system/ambient.js"></script>
+</body>
+</html>
